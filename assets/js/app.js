@@ -24,16 +24,13 @@ const AppState = {
   data: null,
 
   init() {
-    // 1. Check if data exists in SafeStorage, otherwise clone from default data
     const localData = SafeStorage.getItem("daffa_portfolio_data");
     if (localData) {
       try {
         this.data = JSON.parse(localData);
-        // Otomatis reset ke data default baru jika masih tersimpan nama lama
         if (this.data && this.data.profile && this.data.profile.name === "Daffa Ardiansyah") {
           this.resetToDefault();
         }
-        // Auto-merge new properties from default portfolio data (like web3formsKey and experienceYears)
         if (this.data && this.data.profile && window.defaultPortfolioData && window.defaultPortfolioData.profile) {
           let updated = false;
           if (this.data.profile.web3formsKey === undefined) {
@@ -60,7 +57,6 @@ const AppState = {
       this.resetToDefault();
     }
 
-    // Ensure contact messages array exists in SafeStorage
     if (!SafeStorage.getItem("daffa_portfolio_messages")) {
       SafeStorage.setItem("daffa_portfolio_messages", JSON.stringify([]));
     }
@@ -68,7 +64,7 @@ const AppState = {
 
   resetToDefault() {
     if (window.defaultPortfolioData) {
-      this.data = JSON.parse(JSON.stringify(window.defaultPortfolioData)); // deep clone
+      this.data = JSON.parse(JSON.stringify(window.defaultPortfolioData));
       this.save();
     } else {
       console.error("Default portfolio data not found!");
@@ -84,35 +80,133 @@ const AppState = {
   }
 };
 
+let skillsRevealed = false;
+let revealObserver = null;
+
+// --- PIXEL ART SVG BUILDERS (LIGHTWEIGHT INLINE ARTWORK) ---
+function getSkillPixelArtSVG(category) {
+  const cat = (category || "").toLowerCase();
+  if (cat.includes("front")) {
+    // Paintbrush + Paint Can (Design/Frontend)
+    return `
+      <svg viewBox="0 0 32 24" width="56" height="42" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="17" y="7" width="10" height="14" fill="#9a8fd1" stroke="#16122c" stroke-width="1.5"/>
+        <rect x="17" y="7" width="10" height="4" fill="#564799"/>
+        <rect x="19" y="10" width="2" height="6" fill="#2ec4b6"/>
+        <rect x="4" y="16" width="6" height="4" fill="#f97a2d" stroke="#16122c" stroke-width="1.2"/>
+        <polygon points="8,16 14,5 17,7 11,17" fill="#d97724" stroke="#16122c" stroke-width="1.2"/>
+      </svg>
+    `;
+  }
+  if (cat.includes("back")) {
+    // Bold Pixel </> Brackets (Develop/Backend)
+    return `
+      <svg viewBox="0 0 36 24" width="62" height="42" shape-rendering="crispEdges" aria-hidden="true">
+        <polygon points="10,4 3,12 10,20 13,17 8,12 13,7" fill="#2ec4b6" stroke="#16122c" stroke-width="1.4"/>
+        <polygon points="19,4 22,4 17,20 14,20" fill="#f97a2d" stroke="#16122c" stroke-width="1.2"/>
+        <polygon points="26,4 33,12 26,20 23,17 28,12 23,7" fill="#2ec4b6" stroke="#16122c" stroke-width="1.4"/>
+      </svg>
+    `;
+  }
+  if (cat.includes("data")) {
+    // Pixel Server / Disk Stack (Database)
+    return `
+      <svg viewBox="0 0 32 24" width="56" height="42" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="6" y="3" width="20" height="6" fill="#564799" stroke="#16122c" stroke-width="1.4"/>
+        <rect x="6" y="10" width="20" height="6" fill="#2ec4b6" stroke="#16122c" stroke-width="1.4"/>
+        <rect x="6" y="17" width="20" height="5" fill="#f5b841" stroke="#16122c" stroke-width="1.4"/>
+        <rect x="9" y="5" width="3" height="2" fill="#f5eedc"/>
+        <rect x="9" y="12" width="3" height="2" fill="#16122c"/>
+      </svg>
+    `;
+  }
+  // Speedometer Gauge (DevOps / Optimize)
+  return `
+    <svg viewBox="0 0 36 24" width="60" height="42" shape-rendering="crispEdges" aria-hidden="true">
+      <path d="M5 20 A13 13 0 0 1 31 20 Z" fill="#16122c"/>
+      <path d="M8 18 A10 10 0 0 1 28 18" fill="none" stroke="#f5eedc" stroke-width="2.5"/>
+      <line x1="18" y1="19" x2="25" y2="10" stroke="#f97a2d" stroke-width="2.4"/>
+      <rect x="16" y="17" width="4" height="3" fill="#f5b841"/>
+    </svg>
+  `;
+}
+
+function buildRetroProjectSceneSVG(title, category, idx = 0) {
+  const shortTitle = (title || "PROJECT").toUpperCase().slice(0, 14);
+  const catLabel = (category || "WEB").toUpperCase();
+  const variant = idx % 3;
+
+  if (variant === 0) {
+    // Scene 1: Space Cadet Starfield + Rocket
+    return `
+      <svg viewBox="0 0 240 150" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+        <rect width="240" height="150" fill="#120e29"/>
+        <rect x="0" y="0" width="240" height="16" fill="#1f1a46"/>
+        <rect x="18" y="28" width="3" height="3" fill="#f5eedc"/>
+        <rect x="206" y="34" width="3" height="3" fill="#2ec4b6"/>
+        <rect x="44" y="112" width="3" height="3" fill="#f5b841"/>
+        <rect x="194" y="106" width="4" height="4" fill="#f5eedc"/>
+        <text x="120" y="54" text-anchor="middle" fill="#f97a2d" font-family="Silkscreen, monospace" font-size="16" font-weight="700">${shortTitle}</text>
+        <text x="120" y="72" text-anchor="middle" fill="#2ec4b6" font-family="Space Mono, monospace" font-size="9" font-weight="700">${catLabel}</text>
+        <!-- Pixel Rocket -->
+        <polygon points="86,112 142,88 152,96 96,120" fill="#d7d2f2" stroke="#16122c" stroke-width="2"/>
+        <polygon points="142,88 158,86 152,96" fill="#f97a2d"/>
+        <rect x="74" y="114" width="14" height="6" fill="#f5b841"/>
+      </svg>
+    `;
+  }
+  if (variant === 1) {
+    // Scene 2: Sunset Motel / Synth Horizon
+    return `
+      <svg viewBox="0 0 240 150" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+        <rect width="240" height="150" fill="#d9a07e"/>
+        <rect x="0" y="88" width="240" height="62" fill="#2a2159"/>
+        <rect x="0" y="72" width="240" height="16" fill="#f27d3b"/>
+        <rect x="42" y="24" width="116" height="38" fill="#4f3e96" stroke="#16122c" stroke-width="3"/>
+        <text x="100" y="42" text-anchor="middle" fill="#f5eedc" font-family="Silkscreen, monospace" font-size="11" font-weight="700">${shortTitle}</text>
+        <text x="100" y="55" text-anchor="middle" fill="#2ec4b6" font-family="Space Mono, monospace" font-size="8" font-weight="700">${catLabel}</text>
+        <rect x="184" y="34" width="6" height="110" fill="#16122c"/>
+        <rect x="164" y="26" width="44" height="8" fill="#16122c"/>
+        <rect x="170" y="18" width="32" height="8" fill="#16122c"/>
+      </svg>
+    `;
+  }
+  // Scene 3: Byte & Co. CRT Monitor + Floppy
+  return `
+    <svg viewBox="0 0 240 150" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+      <rect width="240" height="150" fill="#2f2a57"/>
+      <rect x="26" y="18" width="188" height="114" fill="#d6cab0" stroke="#16122c" stroke-width="3"/>
+      <rect x="38" y="28" width="164" height="90" fill="#12212e" stroke="#16122c" stroke-width="2"/>
+      <text x="120" y="54" text-anchor="middle" fill="#f5b841" font-family="Silkscreen, monospace" font-size="13" font-weight="700">${shortTitle}</text>
+      <text x="50" y="76" fill="#2ec4b6" font-family="Space Mono, monospace" font-size="9">&gt; ${catLabel}</text>
+      <text x="50" y="92" fill="#f5eedc" font-family="Space Mono, monospace" font-size="9">&gt; READY</text>
+      <rect x="156" y="72" width="28" height="28" fill="#564799" stroke="#f5eedc" stroke-width="1.5"/>
+      <rect x="164" y="74" width="12" height="8" fill="#f5eedc"/>
+    </svg>
+  `;
+}
+
 // --- CORE FRONTEND CONTROLLER ---
 document.addEventListener("DOMContentLoaded", () => {
-  // Hubungkan ke database Cloud Firestore jika tersedia
   if (window.firebaseDb) {
-    console.log("Menghubungkan ke Cloud Firestore...");
     window.firebaseDb.collection("portfolio_data").doc("daffa")
       .onSnapshot((doc) => {
         if (doc.exists) {
-          console.log("Menerima pembaruan data dari Firestore.");
           AppState.data = doc.data();
         } else {
-          console.warn("Dokumen Firestore kosong. Menggunakan data cadangan lokal.");
-          AppState.init(); // Fallback ke localStorage/default data
+          AppState.init();
         }
-        // Render ulang seluruh section secara dinamis
         renderAllSections();
       }, (error) => {
         console.error("Gagal mendengarkan database Firestore:", error);
-        AppState.init(); // Fallback
+        AppState.init();
         renderAllSections();
       });
   } else {
-    // Fallback ke penyimpanan lokal jika Firebase belum terhubung
-    console.log("Menggunakan data penyimpanan lokal.");
     AppState.init();
     renderAllSections();
   }
 
-  // Setup Interactions (Hanya dijalankan sekali saat DOM Load)
   setupHeaderScroll();
   setupMobileNav();
   setupScrollSpy();
@@ -120,43 +214,39 @@ document.addEventListener("DOMContentLoaded", () => {
   setupContactForm();
   setupModalClose();
   setupSkillsAnimation();
-  setupScrollProgress();
   setupScrollReveal();
-  setupInteractiveBackground();
-  setupCustomCursor();
-  setupProjectCard3DTilt();
-  setupMagneticButtons();
   setupThemeToggle();
   setupLightbox();
 });
 
-// Fungsi pembantu untuk me-render seluruh section
 function renderAllSections() {
   renderProfile();
   renderSkills();
   renderProjectFilters();
   renderProjects("All");
   renderTimeline();
+  setupScrollReveal();
 }
 
-// 1. RENDER PROFILE (Hero & About Me)
+// 1. RENDER PROFILE (Hero, Hello Strip, CRT Monitor, Socials)
 function renderProfile() {
   const data = AppState.getData();
   const profile = data.profile;
 
-  // Set title & name in Hero safely
   const heroNameEl = document.getElementById("hero-name");
-  if (heroNameEl) heroNameEl.innerHTML = `Halo, Saya <span>${profile.name}</span>`;
+  if (heroNameEl) {
+    const firstName = (profile.name || "DAFFA").trim().split(" ")[0].toUpperCase();
+    heroNameEl.innerText = firstName;
+  }
 
   const heroTitleEl = document.getElementById("hero-title");
   if (heroTitleEl) {
-    runTypewriter(heroTitleEl, profile.title);
+    runTypewriter(heroTitleEl, (profile.title || "FULL STACK").toUpperCase());
   }
 
   const heroDescEl = document.getElementById("hero-desc") || document.getElementById("hero-bio");
   if (heroDescEl) heroDescEl.innerText = profile.bio;
 
-  // Set About Me details safely
   const aboutNameEl = document.getElementById("about-name");
   if (aboutNameEl) aboutNameEl.innerText = profile.name;
 
@@ -172,6 +262,22 @@ function renderProfile() {
   const locationEl = document.getElementById("detail-location");
   if (locationEl) locationEl.innerText = profile.location;
 
+  const contactEmailEl = document.getElementById("contact-link-email");
+  if (contactEmailEl) {
+    contactEmailEl.innerText = profile.email;
+    contactEmailEl.href = `mailto:${profile.email}`;
+  }
+
+  const contactLocationEl = document.getElementById("contact-text-location");
+  if (contactLocationEl) contactLocationEl.innerText = profile.location;
+
+  const ghCool = document.getElementById("cool-link-github");
+  if (ghCool && profile.github) ghCool.href = profile.github;
+  const liCool = document.getElementById("cool-link-linkedin");
+  if (liCool && profile.linkedin) liCool.href = profile.linkedin;
+  const igCool = document.getElementById("cool-link-instagram");
+  if (igCool && profile.instagram) igCool.href = profile.instagram;
+
   const projectCountEl = document.getElementById("stat-projects-count");
   if (projectCountEl) {
     projectCountEl.innerText = data.projects ? data.projects.length : 0;
@@ -182,53 +288,68 @@ function renderProfile() {
     experienceYearsEl.innerText = profile.experienceYears || "1+";
   }
 
-  // Set Social Links
   const socialContainers = document.querySelectorAll(".social-links-target");
   socialContainers.forEach(container => {
     container.innerHTML = `
       <a href="${profile.github}" target="_blank" class="social-link" aria-label="GitHub">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
       </a>
       <a href="${profile.linkedin}" target="_blank" class="social-link" aria-label="LinkedIn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
       </a>
       <a href="${profile.instagram}" target="_blank" class="social-link" aria-label="Instagram">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><rect x="2" y="2" width="20" height="20" rx="0" ry="0"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
       </a>
       <a href="${profile.twitter}" target="_blank" class="social-link" aria-label="Twitter">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
       </a>
     `;
   });
 
-  // Set CV download button
   const downloadBtns = document.querySelectorAll(".download-cv-btn");
   downloadBtns.forEach(btn => {
     btn.href = profile.resumeUrl;
-    if (profile.resumeUrl === "#") {
+    if (profile.resumeUrl === "#" && !btn.dataset.cvAlertBound) {
+      btn.dataset.cvAlertBound = "true";
       btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        alert("CV belum diunggah oleh pemilik. Anda dapat mengunggahnya nanti melalui dashboard admin!");
+        if (btn.getAttribute("href") === "#") {
+          e.preventDefault();
+          alert("CV belum diunggah oleh pemilik. Anda dapat mengunggahnya nanti melalui dashboard admin!");
+        }
       });
     }
   });
 
-  // Render Avatar Visual
+  // Render CRT Monitor Screen Content (Avatar Image OR Classic Pixel Folder Scene)
   const avatarVisual = document.getElementById("avatar-visual");
-  if (profile.avatar) {
-    avatarVisual.innerHTML = `<img src="${profile.avatar}" alt="${profile.name}" class="avatar-image">`;
-  } else {
-    // Generate Initial Avatar
-    const initials = profile.name.split(" ").map(n => n[0]).slice(0, 2).join("").toUpperCase();
-    avatarVisual.innerHTML = `<div class="avatar-placeholder">${initials}</div>`;
+  if (avatarVisual) {
+    if (profile.avatar) {
+      avatarVisual.innerHTML = `<img src="${profile.avatar}" alt="${profile.name}" class="avatar-image">`;
+    } else {
+      const fileSlug = (profile.name || "daffa").trim().toLowerCase().split(" ")[0] + ".html";
+      avatarVisual.innerHTML = `
+        <div class="crt-folder-scene">
+          <svg viewBox="0 0 36 28" width="64" height="50" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="2" y="4" width="12" height="4" fill="#d97724" stroke="#16122c" stroke-width="1.5"/>
+            <rect x="2" y="7" width="32" height="19" fill="#f5b841" stroke="#16122c" stroke-width="1.8"/>
+            <rect x="4" y="9" width="28" height="3" fill="#ffd97d"/>
+          </svg>
+          <span class="crt-folder-label">${fileSlug}</span>
+          <svg class="crt-cursor-arrow" viewBox="0 0 14 18" width="20" height="24" shape-rendering="crispEdges" aria-hidden="true">
+            <polygon points="1,1 1,15 5,11 8,17 10,16 7,10 13,10" fill="#f5eedc" stroke="#16122c" stroke-width="1.5"/>
+          </svg>
+        </div>
+      `;
+    }
   }
 }
 
-// 2. RENDER SKILLS GROUPED BY CATEGORY
+// 2. RENDER SKILLS (COMPACT 4-CARD PURPLE-HEADER ROW)
 function renderSkills() {
   const data = AppState.getData();
   const skills = data.skills;
   const container = document.getElementById("skills-target");
+  if (!container) return;
   container.innerHTML = "";
 
   if (!skills || skills.length === 0) {
@@ -236,7 +357,6 @@ function renderSkills() {
     return;
   }
 
-  // Group skills by category
   const categories = {};
   skills.forEach(skill => {
     if (!categories[skill.category]) {
@@ -245,21 +365,10 @@ function renderSkills() {
     categories[skill.category].push(skill);
   });
 
-  // Icon mapping helper for categories
-  const categoryIcons = {
-    Frontend: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`,
-    Backend: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"></path></svg>`,
-    Database: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>`,
-    DevOps: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path><path d="M2 12h20"></path></svg>`,
-  };
-
-  // Render each category block
   Object.keys(categories).forEach((cat, idx) => {
     const catSkills = categories[cat];
-    const icon = categoryIcons[cat] || `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
-
     const card = document.createElement("div");
-    card.className = `skills-card scroll-reveal stagger-${(idx % 3) + 1}`;
+    card.className = `skill-retro-card os-window scroll-reveal stagger-${(idx % 3) + 1}`;
 
     let skillsHTML = "";
     catSkills.forEach(skill => {
@@ -277,41 +386,49 @@ function renderSkills() {
     });
 
     card.innerHTML = `
-      <h3 class="skills-category-title">
-        <span>${icon}</span>
-        ${cat}
-      </h3>
-      <div class="skill-list">
-        ${skillsHTML}
+      <div class="os-titlebar">
+        <span class="os-titlebar-text">${cat.toUpperCase()}</span>
+        <span class="os-ctrl" aria-hidden="true">&#9633;</span>
+      </div>
+      <div class="skill-retro-body">
+        <div class="skill-pixel-art">
+          ${getSkillPixelArtSVG(cat)}
+        </div>
+        <div class="skill-list">
+          ${skillsHTML}
+        </div>
       </div>
     `;
     container.appendChild(card);
   });
+
+  if (skillsRevealed) {
+    animateSkillBars();
+  }
 }
 
-// 3. RENDER PROJECTS WITH DYNAMIC FILTERS
+// 3. RENDER PROJECTS (MINIMAL GALLERY CARDS MATCHING REFERENCE)
 function renderProjects(filterCategory = "All") {
   const data = AppState.getData();
   const projects = data.projects;
   const grid = document.getElementById("projects-grid-target");
+  if (!grid) return;
   grid.innerHTML = "";
 
   if (!projects || projects.length === 0) {
-    grid.innerHTML = "<p style='grid-column: 1/-1; text-align: center; padding: 3rem;'>Belum ada proyek.</p>";
+    grid.innerHTML = "<p style='grid-column: 1/-1; text-align: center; padding: 2rem;'>Belum ada proyek.</p>";
     return;
   }
 
-  // Filter projects by category
   const filteredProjects = filterCategory === "All"
     ? projects
     : projects.filter(p => p.category.toLowerCase() === filterCategory.toLowerCase());
 
   if (filteredProjects.length === 0) {
-    grid.innerHTML = "<p style='grid-column: 1/-1; text-align: center; padding: 3rem;'>Tidak ada proyek dalam kategori ini.</p>";
+    grid.innerHTML = "<p style='grid-column: 1/-1; text-align: center; padding: 2rem;'>Tidak ada proyek dalam kategori ini.</p>";
     return;
   }
 
-  // Sort projects: featured projects first
   const sortedProjects = [...filteredProjects].sort((a, b) => {
     if (a.featured && !b.featured) return -1;
     if (!a.featured && b.featured) return 1;
@@ -323,52 +440,21 @@ function renderProjects(filterCategory = "All") {
     card.className = `project-card scroll-reveal stagger-${(idx % 3) + 1}`;
     card.dataset.id = proj.id;
 
-    // Thumbnail display
     let thumbnailHTML = "";
     if (proj.thumbnail) {
-      thumbnailHTML = `<img src="${proj.thumbnail}" alt="${proj.title}" style="width: 100%; height: 100%; object-fit: cover;">`;
+      thumbnailHTML = `<img src="${proj.thumbnail}" alt="${proj.title}">`;
     } else {
-      // Premium placeholder gradient using HSL based on project title
-      const isDark = document.documentElement.classList.contains("dark-mode");
-      const hue = proj.title.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) % 360;
-      const bg = isDark
-        ? `linear-gradient(135deg, hsl(${hue}, 40%, 15%) 0%, hsl(${(hue + 40) % 360}, 45%, 10%) 100%)`
-        : `linear-gradient(135deg, hsl(${hue}, 70%, 94%) 0%, hsl(${(hue + 40) % 360}, 75%, 85%) 100%)`;
-      const strokeColor = isDark ? `hsl(${hue}, 50%, 65%)` : `hsl(${hue}, 60%, 45%)`;
-      const textColor = isDark ? `hsl(${hue}, 55%, 75%)` : `hsl(${hue}, 60%, 40%)`;
-
-      thumbnailHTML = `
-        <div class="project-thumb-placeholder" style="background: ${bg}">
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: ${strokeColor}"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-          <span style="font-size: 0.8rem; font-weight: 700; color: ${textColor}; text-transform: uppercase; letter-spacing: 0.05em;">${proj.category}</span>
-        </div>
-      `;
+      thumbnailHTML = buildRetroProjectSceneSVG(proj.title, proj.category, idx);
     }
 
-    // Technology Tags
-    const tagsHTML = proj.technologies.slice(0, 3).map(tech => `<span class="tech-tag">${tech}</span>`).join("");
-    const remainingCount = proj.technologies.length - 3;
-    const remainingHTML = remainingCount > 0 ? `<span class="tech-tag">+${remainingCount}</span>` : "";
-
-    // Featured badge
     const featuredHTML = proj.featured
-      ? `<div class="project-featured-badge">
-          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          Unggulan
-         </div>`
+      ? `<div class="project-featured-badge">&#9733; TOP</div>`
       : "";
 
-    // Determine status badge details
     const statusLower = (proj.status || "").toLowerCase();
-    let statusLabel = proj.status || "Completed";
-    let statusClass = "status-completed";
-    
-    if (statusLower.includes("complete") || statusLower.includes("selesai")) {
-      statusLabel = "Selesai";
-      statusClass = "status-completed";
-    } else if (statusLower.includes("progress") || statusLower.includes("berlangsung") || statusLower.includes("ongoing") || statusLower.includes("dikerjakan")) {
-      statusLabel = "Dalam Pengerjaan";
-      statusClass = "status-ongoing";
+    let statusLabel = "Selesai";
+    if (statusLower.includes("progress") || statusLower.includes("berlangsung") || statusLower.includes("ongoing") || statusLower.includes("dikerjakan")) {
+      statusLabel = "Proses";
     }
 
     card.innerHTML = `
@@ -376,21 +462,15 @@ function renderProjects(filterCategory = "All") {
         ${thumbnailHTML}
         ${featuredHTML}
       </div>
-      <div class="project-body">
-        <div class="project-meta-top" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; width: 100%;">
-          <span class="project-category" style="margin-bottom: 0;">${proj.category}</span>
-          <span class="project-status-badge ${statusClass}">${statusLabel}</span>
-        </div>
+      <div class="project-card-foot">
         <h3 class="project-card-title">${proj.title}</h3>
-        <p class="project-excerpt">${proj.description}</p>
-        <div class="project-tech">
-          ${tagsHTML}
-          ${remainingHTML}
+        <div class="project-meta-line">
+          <span>${proj.category}</span>
+          <span class="status-dot-label">${statusLabel}</span>
         </div>
       </div>
     `;
 
-    // Click handler to open details modal
     card.addEventListener("click", () => {
       openProjectModal(proj.id);
     });
@@ -403,7 +483,6 @@ function renderProjects(filterCategory = "All") {
 function renderTimeline() {
   const data = AppState.getData();
 
-  // Render Experience
   const expTarget = document.getElementById("experience-target");
   if (expTarget) {
     expTarget.innerHTML = "";
@@ -431,7 +510,6 @@ function renderTimeline() {
     }
   }
 
-  // Render Education
   const eduTarget = document.getElementById("education-target");
   if (eduTarget) {
     eduTarget.innerHTML = "";
@@ -458,25 +536,28 @@ function renderTimeline() {
   }
 }
 
-// --- SETUP UTILITY INTERACTIONS ---
+// --- UTILITY INTERACTIONS ---
 
-// 1. Header background scroll color & shadow transition
+// 1. Header shadow on scroll (passive)
 function setupHeaderScroll() {
   const header = document.getElementById("header");
+  if (!header) return;
+
   window.addEventListener("scroll", () => {
-    if (window.scrollY > 50) {
+    if (window.scrollY > 40) {
       header.classList.add("scrolled");
     } else {
       header.classList.remove("scrolled");
     }
-  });
+  }, { passive: true });
 }
 
-// 2. Mobile navbar toggle drawer open/close
+// 2. Mobile navbar toggle
 function setupMobileNav() {
   const navToggle = document.getElementById("nav-toggle");
   const navMenu = document.getElementById("nav-menu");
   const navLinks = document.querySelectorAll(".nav-link");
+  if (!navToggle || !navMenu) return;
 
   navToggle.addEventListener("click", () => {
     navToggle.classList.toggle("active");
@@ -491,57 +572,47 @@ function setupMobileNav() {
   });
 }
 
-// 3. ScrollSpy: Highlight active navigation link based on scrolled section view
+// 3. ScrollSpy (rAF throttled + passive)
 function setupScrollSpy() {
   const sections = document.querySelectorAll("section");
   const navLinks = document.querySelectorAll(".nav-link");
-  const headerHeight = varToNum("--header-height") || 80;
+  const headerHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 66;
   let lastClickTime = 0;
   let currentActiveId = "hero";
+  let ticking = false;
 
-  console.log("ScrollSpy initialized with", sections.length, "sections.");
-
-  // Add click listener to instantly highlight clicked link
   navLinks.forEach(link => {
     link.addEventListener("click", () => {
       const targetId = link.getAttribute("href").substring(1);
-      console.log("Nav link clicked:", targetId);
-      
       lastClickTime = Date.now();
       currentActiveId = targetId;
-      
+
       navLinks.forEach(l => l.classList.remove("active"));
       link.classList.add("active");
     });
   });
 
-  window.addEventListener("scroll", () => {
-    // If recently clicked, do not let scroll listener override immediate highlight
-    if (Date.now() - lastClickTime < 800) {
-      return;
-    }
+  const updateActiveNav = () => {
+    ticking = false;
+    if (Date.now() - lastClickTime < 800) return;
 
     const scrollPosition = window.scrollY || document.documentElement.scrollTop;
     let current = "";
 
     sections.forEach(section => {
       const sectionTop = section.getBoundingClientRect().top + scrollPosition;
-      // Highlight the section when its top edge is scrolled past the header (with a 120px threshold for better UX)
       if (scrollPosition >= sectionTop - headerHeight - 120) {
         current = section.getAttribute("id");
       }
     });
 
-    // Check if scrolled to the absolute bottom of the page
     const isAtBottom = (window.innerHeight + scrollPosition) >= document.documentElement.scrollHeight - 15;
     if (isAtBottom && sections.length > 0) {
       current = sections[sections.length - 1].getAttribute("id");
     }
 
     if (current && current !== currentActiveId) {
-      console.log("ScrollSpy changed section to:", current);
       currentActiveId = current;
-      
       navLinks.forEach(link => {
         link.classList.remove("active");
         if (link.getAttribute("href").substring(1) === current) {
@@ -549,16 +620,17 @@ function setupScrollSpy() {
         }
       });
     }
-  });
+  };
 
-  function varToNum(cssVar) {
-    const val = getComputedStyle(document.documentElement).getPropertyValue(cssVar);
-    const parsed = parseInt(val);
-    return isNaN(parsed) ? 80 : parsed;
-  }
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateActiveNav);
+    }
+  }, { passive: true });
 }
 
-// Render Projects Category Filter Tabs dynamically
+// Render Projects Category Filter Tabs
 function renderProjectFilters() {
   const container = document.getElementById("project-filters-container");
   if (!container) return;
@@ -575,162 +647,128 @@ function renderProjectFilters() {
   container.innerHTML = html;
 }
 
-// 4. Projects Category Filter click logic
+// 4. Projects Category Filter via Event Delegation
 function setupProjectFilters() {
-  const filterButtons = document.querySelectorAll(".filter-btn");
-  filterButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      // Remove active from all and set on clicked
-      filterButtons.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+  const container = document.getElementById("project-filters-container");
+  if (!container) return;
 
-      const filter = btn.dataset.filter;
+  container.addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn");
+    if (!btn) return;
 
-      // Animate grid change
-      const grid = document.getElementById("projects-grid-target");
-      grid.style.opacity = 0;
-      setTimeout(() => {
-        renderProjects(filter);
-        grid.style.opacity = 1;
-        setupScrollReveal(); // Re-observe new elements
-      }, 150);
-    });
+    container.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const filter = btn.dataset.filter;
+    const grid = document.getElementById("projects-grid-target");
+    if (!grid) return;
+
+    grid.style.opacity = 0;
+    setTimeout(() => {
+      renderProjects(filter);
+      grid.style.opacity = 1;
+      setupScrollReveal();
+    }, 140);
   });
 }
 
-// 5. Skills dynamic level progress bar animation trigger on IntersectionObserver
+function animateSkillBars() {
+  const fillBars = document.querySelectorAll(".skill-bar-fill");
+  fillBars.forEach(bar => {
+    const level = bar.dataset.level;
+    bar.style.width = `${level}%`;
+  });
+}
+
+// 5. Skills bar animation on IntersectionObserver
 function setupSkillsAnimation() {
   const skillsSection = document.getElementById("skills");
+  if (!skillsSection) return;
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        // Find all skill bars inside the section and fill them
-        const fillBars = document.querySelectorAll(".skill-bar-fill");
-        fillBars.forEach(bar => {
-          const level = bar.dataset.level;
-          bar.style.width = `${level}%`;
-        });
-        // Once animated, unobserve the section
+        skillsRevealed = true;
+        animateSkillBars();
         observer.unobserve(entry.target);
       }
     });
   }, { threshold: 0.15 });
 
-  if (skillsSection) {
-    observer.observe(skillsSection);
-  }
+  observer.observe(skillsSection);
 }
 
-// 6. Project detail modal popup render & visibility
+// 6. Project detail modal popup (Full description + tech + gallery)
 function openProjectModal(projectId) {
   const data = AppState.getData();
-  const project = data.projects.find(p => p.id === projectId);
-
+  const projectIndex = data.projects.findIndex(p => p.id === projectId);
+  const project = data.projects[projectIndex];
   if (!project) return;
 
   const modal = document.getElementById("project-modal");
   const modalBody = document.getElementById("modal-body-target");
+  const modalWindowTitle = document.getElementById("modal-window-title");
 
-  // --- CONSTRUCT GALLERY LIST ---
+  if (modalWindowTitle) {
+    const titleStr = project.title.length > 32 ? project.title.slice(0, 30) + "..." : project.title;
+    modalWindowTitle.innerText = titleStr.toUpperCase();
+  }
+
   const galleryList = [];
 
-  // Helper function to return markup representing the item
   function getGalleryItemHTML(item, isMain = false) {
-    if (item.type === 'image') {
-      const mainStyle = isMain ? 'width: 100%; height: 100%; object-fit: cover;' : '';
-      return `<img src="${item.src}" alt="${item.label || 'Project Image'}" style="${mainStyle}">`;
-    } else {
-      const mainStyle = isMain ? 'width: 100%; height: 100%;' : '';
-      const svgSize = isMain ? 60 : 20;
-      const labelSize = isMain ? 'font-size: 0.95rem;' : 'font-size: 0.55rem;';
-      return `
-        <div class="project-thumb-placeholder" style="background: ${item.bg}; ${mainStyle} display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; text-align: center; border-radius: var(--radius-sm);">
-          <svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: ${item.strokeColor}"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-          <span style="${labelSize} font-weight: 700; color: ${item.strokeColor}; text-transform: uppercase; letter-spacing: 0.05em;">${item.label}</span>
-        </div>
-      `;
+    if (item.type === "image") {
+      const mainStyle = isMain ? "width: 100%; height: 100%; object-fit: cover;" : "";
+      return `<img src="${item.src}" alt="${item.label || "Project Image"}" style="${mainStyle}">`;
     }
+    return buildRetroProjectSceneSVG(item.title, item.label, item.sceneIdx);
   }
 
-  // 1. Add thumbnail as the primary image
   if (project.thumbnail) {
     galleryList.push({
-      type: 'image',
+      type: "image",
       src: project.thumbnail,
-      label: 'Main Screen'
+      label: "Main Screen"
     });
   } else {
-    const isDark = document.documentElement.classList.contains("dark-mode");
-    const hue = project.title.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) % 360;
-    const bg = isDark
-      ? `linear-gradient(135deg, hsl(${hue}, 40%, 15%) 0%, hsl(${(hue + 40) % 360}, 45%, 10%) 100%)`
-      : `linear-gradient(135deg, hsl(${hue}, 70%, 94%) 0%, hsl(${(hue + 40) % 360}, 75%, 85%) 100%)`;
-    const strokeColor = isDark ? `hsl(${hue}, 50%, 65%)` : `hsl(${hue}, 60%, 45%)`;
-
     galleryList.push({
-      type: 'placeholder',
-      bg: bg,
-      strokeColor: strokeColor,
-      label: 'Main Screen',
-      title: project.title,
-      category: project.category
+      type: "placeholder",
+      sceneIdx: projectIndex,
+      label: project.category,
+      title: project.title
     });
   }
 
-  // 2. Add custom gallery images if they exist, or mock screen fallbacks
   if (project.images && project.images.length > 0) {
     project.images.forEach((img, idx) => {
       galleryList.push({
-        type: 'image',
+        type: "image",
         src: img,
         label: `Screen ${idx + 2}`
       });
     });
   } else {
-    // Generate beautiful alternative mock gradient screens for interactive demo
-    const isDark = document.documentElement.classList.contains("dark-mode");
-    const hue = project.title.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) % 360;
-
-    const hue2 = (hue + 60) % 360;
-    const bg2 = isDark
-      ? `linear-gradient(135deg, hsl(${hue2}, 40%, 15%) 0%, hsl(${(hue2 + 40) % 360}, 45%, 10%) 100%)`
-      : `linear-gradient(135deg, hsl(${hue2}, 70%, 94%) 0%, hsl(${(hue2 + 40) % 360}, 75%, 85%) 100%)`;
-    const strokeColor2 = isDark ? `hsl(${hue2}, 50%, 65%)` : `hsl(${hue2}, 60%, 45%)`;
-
-    const hue3 = (hue + 120) % 360;
-    const bg3 = isDark
-      ? `linear-gradient(135deg, hsl(${hue3}, 40%, 15%) 0%, hsl(${(hue3 + 40) % 360}, 45%, 10%) 100%)`
-      : `linear-gradient(135deg, hsl(${hue3}, 70%, 94%) 0%, hsl(${(hue3 + 40) % 360}, 75%, 85%) 100%)`;
-    const strokeColor3 = isDark ? `hsl(${hue3}, 50%, 65%)` : `hsl(${hue3}, 60%, 45%)`;
-
     galleryList.push({
-      type: 'placeholder',
-      bg: bg2,
-      strokeColor: strokeColor2,
-      label: 'Dashboard view',
-      title: project.title,
-      category: project.category
+      type: "placeholder",
+      sceneIdx: (projectIndex + 1) % 3,
+      label: "Dashboard View",
+      title: project.title
     });
 
     galleryList.push({
-      type: 'placeholder',
-      bg: bg3,
-      strokeColor: strokeColor3,
-      label: 'Analytics / Settings',
-      title: project.title,
-      category: project.category
+      type: "placeholder",
+      sceneIdx: (projectIndex + 2) % 3,
+      label: "System Specs",
+      title: project.title
     });
   }
 
-  // Tech list
-  const techHTML = project.technologies.map(tech => `<span class="tech-tag" style="background-color: var(--accent-light); color: var(--accent); font-weight: 700;">${tech}</span>`).join("");
+  const techHTML = project.technologies.map(tech => `<span class="tech-tag">${tech}</span>`).join("");
 
-  // Determine status badge details
   const statusLower = (project.status || "").toLowerCase();
   let statusLabel = project.status || "Completed";
   let statusClass = "status-completed";
-  
+
   if (statusLower.includes("complete") || statusLower.includes("selesai")) {
     statusLabel = "Selesai";
     statusClass = "status-completed";
@@ -739,7 +777,6 @@ function openProjectModal(projectId) {
     statusClass = "status-ongoing";
   }
 
-  // Generate thumbnail buttons HTML
   let thumbsHTML = "";
   galleryList.forEach((item, index) => {
     const activeClass = index === 0 ? "active" : "";
@@ -759,11 +796,11 @@ function openProjectModal(projectId) {
         ${thumbsHTML}
       </div>
     </div>
-    <div class="modal-meta-top" style="display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; width: 100%;">
-      <span class="project-category" style="font-size: 0.85rem; margin-bottom: 0;">${project.category}</span>
+    <div class="modal-meta-top">
+      <span class="project-category">${project.category}</span>
       <span class="project-status-badge ${statusClass}">${statusLabel}</span>
     </div>
-    <h2 style="font-size: 2rem; margin-top: 0.5rem; letter-spacing: -0.02em;">${project.title}</h2>
+    <h2 class="modal-title">${project.title}</h2>
     <div class="modal-tech">
       ${techHTML}
     </div>
@@ -771,18 +808,15 @@ function openProjectModal(projectId) {
       ${project.description}
     </div>
     <div class="modal-btns">
-      <a href="${project.demoUrl}" target="_blank" class="btn btn-primary">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-        Live Demo
+      <a href="${project.demoUrl}" target="_blank" class="btn btn-teal">
+        Live Demo &rarr;
       </a>
       <a href="${project.githubUrl}" target="_blank" class="btn btn-secondary">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
         GitHub Code
       </a>
     </div>
   `;
 
-  // Bind Switch Thumbnail Click Handlers
   const thumbItems = modalBody.querySelectorAll(".modal-gallery-thumb-item");
   const mainContainer = modalBody.querySelector("#modal-gallery-main-container");
 
@@ -796,7 +830,6 @@ function openProjectModal(projectId) {
     });
   });
 
-  // Bind Main Image click to Open Fullscreen Lightbox zoom
   mainContainer.addEventListener("click", () => {
     const activeThumb = modalBody.querySelector(".modal-gallery-thumb-item.active");
     if (!activeThumb) return;
@@ -804,18 +837,20 @@ function openProjectModal(projectId) {
     openLightbox(galleryList[index]);
   });
 
-  // Trigger modal visibility
   modal.classList.add("active");
-  document.body.style.overflow = "hidden"; // Prevent scrolling behind modal
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
 }
 
 function setupModalClose() {
   const modal = document.getElementById("project-modal");
   const closeBtn = document.getElementById("modal-close");
+  if (!modal || !closeBtn) return;
 
   const closeModal = () => {
     modal.classList.remove("active");
-    document.body.style.overflow = ""; // Re-enable scrolling
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
   };
 
   closeBtn.addEventListener("click", closeModal);
@@ -823,7 +858,6 @@ function setupModalClose() {
     if (e.target === modal) closeModal();
   });
 
-  // Close with Escape key
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && modal.classList.contains("active")) {
       closeModal();
@@ -836,19 +870,16 @@ function setupContactForm() {
   const form = document.getElementById("contact-form");
   const alertBox = document.getElementById("form-alert");
   const submitBtn = document.getElementById("btn-submit-message");
-
   if (!form) return;
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    // Get form inputs
     const name = document.getElementById("form-name").value.trim();
     const email = document.getElementById("form-email").value.trim();
     const subject = document.getElementById("form-subject").value.trim();
     const message = document.getElementById("form-message").value.trim();
 
-    // Validation
     if (!name || !email || !subject || !message) {
       alert("Harap isi semua kolom formulir.");
       return;
@@ -858,16 +889,14 @@ function setupContactForm() {
     const profile = data ? data.profile : null;
     const web3formsKey = profile ? profile.web3formsKey : "";
 
-    // Check if Web3Forms is configured
-    const isWeb3FormsConfigured = web3formsKey && 
-                                  web3formsKey !== "YOUR_WEB3FORMS_ACCESS_KEY" && 
-                                  web3formsKey.trim() !== "";
+    const isWeb3FormsConfigured = web3formsKey &&
+      web3formsKey !== "YOUR_WEB3FORMS_ACCESS_KEY" &&
+      web3formsKey.trim() !== "";
 
     if (isWeb3FormsConfigured) {
-      // Use Web3Forms API
       const originalBtnHTML = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerText = "Mengirim...";
+      submitBtn.innerText = "MENGIRIM...";
 
       try {
         const response = await fetch("https://api.web3forms.com/submit", {
@@ -889,37 +918,28 @@ function setupContactForm() {
         const result = await response.json();
 
         if (response.ok && result.success) {
-          // Show success alert
           alertBox.className = "form-alert success";
-          alertBox.innerText = `Terima kasih, ${name}! Pesan Anda telah berhasil dikirim ke email saya.`;
+          alertBox.innerText = `Terima kasih, ${name}! Pesan Anda telah berhasil dikirim.`;
           alertBox.style.display = "block";
           form.reset();
         } else {
-          // API error response
           alertBox.className = "form-alert error";
-          alertBox.innerText = `Gagal mengirim pesan: ${result.message || "Kesalahan pada server Web3Forms."}`;
+          alertBox.innerText = `Gagal mengirim: ${result.message || "Kesalahan server Web3Forms."}`;
           alertBox.style.display = "block";
         }
       } catch (error) {
-        // Network error
         console.error("Error submitting to Web3Forms:", error);
         alertBox.className = "form-alert error";
-        alertBox.innerText = "Terjadi kesalahan jaringan. Silakan periksa koneksi Anda dan coba lagi.";
+        alertBox.innerText = "Terjadi kesalahan jaringan. Silakan coba lagi.";
         alertBox.style.display = "block";
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHTML;
-        
-        // Hide alert after 8 seconds
         setTimeout(() => {
           alertBox.style.display = "none";
         }, 8000);
       }
     } else {
-      // LocalStorage Fallback (For local testing / missing key)
-      console.warn("Web3Forms Access Key is not configured. Falling back to local storage saving.");
-
-      // Create new message object
       const newMessage = {
         id: "msg_" + Date.now(),
         name,
@@ -930,20 +950,15 @@ function setupContactForm() {
         read: false
       };
 
-      // Get existing messages and append
       const messages = JSON.parse(SafeStorage.getItem("daffa_portfolio_messages")) || [];
       messages.push(newMessage);
       SafeStorage.setItem("daffa_portfolio_messages", JSON.stringify(messages));
 
-      // Show success alert indicating local fallback
       alertBox.className = "form-alert success";
-      alertBox.innerText = `[Uji Coba Lokal] Terima kasih, ${name}! Pesan Anda disimpan secara lokal karena Web3Forms Access Key belum dikonfigurasi.`;
+      alertBox.innerText = `[Uji Coba Lokal] Terima kasih, ${name}! Pesan tersimpan secara lokal.`;
       alertBox.style.display = "block";
-
-      // Reset form fields
       form.reset();
 
-      // Hide alert after 8 seconds
       setTimeout(() => {
         alertBox.style.display = "none";
       }, 8000);
@@ -951,8 +966,7 @@ function setupContactForm() {
   });
 }
 
-// 8. SCROLL REVEAL INITIALIZATION (INTERSECTION OBSERVER)
-let revealObserver = null;
+// 8. SCROLL REVEAL INITIALIZATION
 function setupScrollReveal() {
   if (revealObserver) {
     revealObserver.disconnect();
@@ -968,8 +982,8 @@ function setupScrollReveal() {
       }
     });
   }, {
-    threshold: 0.1,
-    rootMargin: "0px 0px -40px 0px"
+    threshold: 0.08,
+    rootMargin: "0px 0px -25px 0px"
   });
 
   revealElements.forEach(el => {
@@ -979,40 +993,11 @@ function setupScrollReveal() {
   });
 }
 
-// 9. SCROLL PROGRESS BAR INDICATOR
-// 9. SCROLL PROGRESS BAR INDICATOR (BORDER WRAP AROUND NAVBAR)
-function setupScrollProgress() {
-  const rect = document.getElementById("header-border-rect");
-  if (!rect) return;
-
-  const updateProgress = () => {
-    const totalLength = rect.getTotalLength();
-    rect.style.strokeDasharray = totalLength;
-
-    const windowScroll = window.scrollY || document.documentElement.scrollTop;
-    const height = document.documentElement.scrollHeight - window.innerHeight;
-    const scrolled = height > 0 ? windowScroll / height : 0;
-
-    // Draw the progress border
-    rect.style.strokeDashoffset = totalLength - (totalLength * scrolled);
-  };
-
-  // Run on scroll
-  window.addEventListener("scroll", updateProgress);
-
-  // Run on resize to recalculate path length (since it is responsive)
-  window.addEventListener("resize", updateProgress);
-
-  // Initial call (with a brief delay to ensure layout has rendered)
-  setTimeout(updateProgress, 100);
-}
-
-// 10. TYPEWRITER EFFECT (ROBUST & COMMAS MULTI-PHRASE CYCLE)
+// 9. TYPEWRITER EFFECT
 function runTypewriter(element, textString) {
   if (!element || element.dataset.typewriterInit === "true") return;
   element.dataset.typewriterInit = "true";
 
-  // Split by comma to support cycling multiple titles if desired
   const phrases = textString.split(",").map(p => p.trim()).filter(p => p.length > 0);
   if (phrases.length === 0) return;
 
@@ -1020,7 +1005,7 @@ function runTypewriter(element, textString) {
   let charIndex = 0;
   let isDeleting = false;
 
-  const cursorHTML = '<span class="typewriter-cursor">|</span>';
+  const cursorHTML = '<span class="typewriter-cursor">&#9608;</span>';
   element.innerHTML = cursorHTML;
 
   function tick() {
@@ -1034,37 +1019,31 @@ function runTypewriter(element, textString) {
       charIndex++;
     }
 
-    // Organic speed variance (typing speeds between 60ms and 110ms)
-    let delta = 90 - Math.random() * 40;
+    let delta = 80 - Math.random() * 35;
 
     if (isDeleting) {
-      delta /= 2.5; // Deleting is much faster than typing
+      delta /= 2.5;
     } else {
-      // Humanized pause rhythm on specific characters
       const lastChar = currentPhrase.charAt(charIndex - 1);
-      if (lastChar === ' ') {
-        delta += 140; // Pause slightly on word spacing
-      } else if (lastChar === ',' || lastChar === '&') {
-        delta += 240; // Pause longer on punctuation/commas
+      if (lastChar === " ") {
+        delta += 100;
+      } else if (lastChar === "," || lastChar === "&") {
+        delta += 180;
       }
     }
 
     if (!isDeleting && charIndex === currentPhrase.length) {
-      // Fully typed: render final text + cursor
       element.innerHTML = currentPhrase + cursorHTML;
-      
-      // If we have more than one phrase, cycle it. Otherwise, STOP ticking to let cursor blink forever!
       if (phrases.length > 1) {
         isDeleting = true;
-        setTimeout(tick, 2500); // 2.5 seconds pause
+        setTimeout(tick, 2500);
       }
       return;
     } else if (isDeleting && charIndex === 0) {
-      // Fully deleted: switch to next phrase
       element.innerHTML = cursorHTML;
       isDeleting = false;
       phraseIndex = (phraseIndex + 1) % phrases.length;
-      setTimeout(tick, 650); // 0.65s pause before typing next word
+      setTimeout(tick, 600);
       return;
     }
 
@@ -1074,363 +1053,7 @@ function runTypewriter(element, textString) {
   tick();
 }
 
-// 11. INTERACTIVE CANVAS PARTICLE BACKGROUND
-function setupInteractiveBackground() {
-  const canvas = document.getElementById("interactive-bg");
-  if (!canvas) return;
-
-  const ctx = canvas.getContext("2d");
-  let particles = [];
-  let mouse = { x: null, y: null, radius: 180 };
-
-  // Set canvas size
-  const resizeCanvas = () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  };
-  resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
-
-  // Track mouse position
-  window.addEventListener("mousemove", (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  });
-
-  window.addEventListener("mouseleave", () => {
-    mouse.x = null;
-    mouse.y = null;
-  });
-
-  // Particle Class
-  class Particle {
-    constructor() {
-      this.x = Math.random() * canvas.width;
-      this.y = Math.random() * canvas.height;
-      this.vx = (Math.random() - 0.5) * 0.45; // slightly faster drift
-      this.vy = (Math.random() - 0.5) * 0.45;
-      this.radius = Math.random() * 3 + 1.5; // larger size: 1.5px to 4.5px
-      this.baseRadius = this.radius;
-    }
-
-    draw() {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(99, 102, 241, 0.35)"; // Premium visible indigo blue
-      ctx.fill();
-    }
-
-    update() {
-      // Move particle
-      this.x += this.vx;
-      this.y += this.vy;
-
-      // Wrap around screen edges
-      if (this.x < 0) this.x = canvas.width;
-      if (this.x > canvas.width) this.x = 0;
-      if (this.y < 0) this.y = canvas.height;
-      if (this.y > canvas.height) this.y = 0;
-
-      // Mouse interaction (repulsion)
-      if (mouse.x !== null && mouse.y !== null) {
-        const dx = mouse.x - this.x;
-        const dy = mouse.y - this.y;
-        const distSq = dx * dx + dy * dy;
-        const radiusSq = mouse.radius * mouse.radius;
-
-        if (distSq < radiusSq) {
-          const distance = Math.sqrt(distSq);
-          // Push away from mouse
-          const force = (mouse.radius - distance) / mouse.radius;
-          const angle = Math.atan2(dy, dx);
-          
-          // Move opposite to mouse direction
-          this.x -= Math.cos(angle) * force * 1.5;
-          this.y -= Math.sin(angle) * force * 1.5;
-          
-          // Slightly grow the dot when near mouse for micro-interaction
-          this.radius = this.baseRadius + force * 2.5;
-        } else {
-          // Smoothly return to base size
-          if (this.radius > this.baseRadius) {
-            this.radius -= 0.1;
-          }
-        }
-      } else {
-        // Smoothly return to base size
-        if (this.radius > this.baseRadius) {
-          this.radius -= 0.1;
-        }
-      }
-
-      this.draw();
-    }
-  }
-
-  // Initialize particles
-  const initParticles = () => {
-    particles = [];
-    const density = (canvas.width * canvas.height) / 18000; // responsive count
-    const count = Math.min(Math.max(density, 40), 120); // bounds
-    for (let i = 0; i < count; i++) {
-      particles.push(new Particle());
-    }
-  };
-  initParticles();
-  window.addEventListener("resize", initParticles);
-
-  // Draw lines connecting close particles
-  const drawLines = () => {
-    const limitSq = 110 * 110;
-    const mouseRadiusSq = mouse.radius * mouse.radius;
-
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
-        const distSq = dx * dx + dy * dy;
-
-        if (distSq < limitSq) {
-          const distance = Math.sqrt(distSq);
-          // Draw line with opacity proportional to proximity
-          const opacity = (110 - distance) / 110 * 0.18; // stronger lines
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = `rgba(99, 102, 241, ${opacity})`; // indigo lines
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-        }
-      }
-
-      // Draw connection to mouse
-      if (mouse.x !== null && mouse.y !== null) {
-        const dx = particles[i].x - mouse.x;
-        const dy = particles[i].y - mouse.y;
-        const distSq = dx * dx + dy * dy;
-
-        if (distSq < mouseRadiusSq) {
-          const distance = Math.sqrt(distSq);
-          const opacity = (mouse.radius - distance) / mouse.radius * 0.32; // stronger attraction lines
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = `rgba(99, 102, 241, ${opacity})`; // visible indigo connection to cursor
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
-      }
-    }
-  };
-
-  // Animation Loop
-  const animate = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Update and draw particles
-    particles.forEach(p => p.update());
-    
-    // Draw connections
-    drawLines();
-    
-    requestAnimationFrame(animate);
-  };
-  animate();
-}
-
-// 12. INTERACTIVE CUSTOM CURSOR
-function setupCustomCursor() {
-  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  if (isTouchDevice || window.innerWidth <= 768) return;
-
-  const dot = document.getElementById("custom-cursor-dot");
-  const outline = document.getElementById("custom-cursor-outline");
-
-  if (!dot || !outline) return;
-
-  let mouseX = 0, mouseY = 0;
-  let outlineX = 0, outlineY = 0;
-
-  window.addEventListener("mousemove", (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-
-    dot.style.opacity = 1;
-    outline.style.opacity = 1;
-
-    dot.style.left = mouseX + "px";
-    dot.style.top = mouseY + "px";
-  });
-
-  const animateOutline = () => {
-    outlineX += (mouseX - outlineX) * 0.16;
-    outlineY += (mouseY - outlineY) * 0.16;
-
-    outline.style.left = outlineX + "px";
-    outline.style.top = outlineY + "px";
-
-    requestAnimationFrame(animateOutline);
-  };
-  animateOutline();
-
-  document.addEventListener("mouseleave", () => {
-    dot.style.opacity = 0;
-    outline.style.opacity = 0;
-  });
-
-  document.addEventListener("mouseenter", () => {
-    dot.style.opacity = 1;
-    outline.style.opacity = 1;
-  });
-
-  document.addEventListener("mouseover", (e) => {
-    const hoverTarget = e.target.closest("a, button, .filter-btn, .social-link, .modal-close");
-    if (hoverTarget) {
-      outline.classList.add("cursor-hover");
-    }
-
-    const projectTarget = e.target.closest(".project-card");
-    if (projectTarget) {
-      outline.classList.add("cursor-project");
-    }
-  });
-
-  document.addEventListener("mouseout", (e) => {
-    const hoverTarget = e.target.closest("a, button, .filter-btn, .social-link, .modal-close");
-    if (hoverTarget) {
-      outline.classList.remove("cursor-hover");
-    }
-
-    const projectTarget = e.target.closest(".project-card");
-    if (projectTarget) {
-      outline.classList.remove("cursor-project");
-    }
-  });
-}
-
-// 13. 3D TILT EFFECT ON PROJECT CARDS
-function setupProjectCard3DTilt() {
-  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  if (isTouchDevice || window.innerWidth <= 768) return;
-
-  let activeCard = null;
-
-  document.addEventListener("mousemove", (e) => {
-    const card = e.target.closest(".project-card");
-
-    if (card) {
-      if (activeCard && activeCard !== card) {
-        resetCardTilt(activeCard);
-      }
-      activeCard = card;
-      applyCardTilt(e, card);
-    } else {
-      if (activeCard) {
-        resetCardTilt(activeCard);
-        activeCard = null;
-      }
-    }
-  });
-
-  function applyCardTilt(e, card) {
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const xc = rect.width / 2;
-    const yc = rect.height / 2;
-
-    const maxTilt = 8; // 8 degrees max tilt
-    const rotateX = ((yc - y) / yc) * maxTilt;
-    const rotateY = ((x - xc) / xc) * maxTilt;
-
-    card.style.transition = "transform 0.08s ease-out"; // very fast response
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-  }
-
-  function resetCardTilt(card) {
-    card.style.transition = "transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)";
-    card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-  }
-}
-
-// 14. MAGNETIC BUTTONS EFFECT
-function setupMagneticButtons() {
-  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  if (isTouchDevice || window.innerWidth <= 768) return;
-
-  let activeBtn = null;
-  let cachedCenterX = 0;
-  let cachedCenterY = 0;
-
-  document.addEventListener("mousemove", (e) => {
-    const mx = e.clientX;
-    const my = e.clientY;
-
-    if (activeBtn) {
-      // Calculate distance from cached center coordinates
-      const distX = mx - cachedCenterX;
-      const distY = my - cachedCenterY;
-      const distance = Math.hypot(distX, distY);
-      const threshold = 60; // 60px proximity boundary
-
-      if (distance < threshold) {
-        // Apply smooth magnetic translation (35% pull strength)
-        const pullX = distX * 0.35;
-        const pullY = distY * 0.35;
-        activeBtn.style.transition = "transform 0.08s ease-out";
-        activeBtn.style.transform = `translate3d(${pullX}px, ${pullY}px, 0) scale(1.02)`;
-      } else {
-        // Exited proximity threshold: reset button smoothly
-        resetBtn(activeBtn);
-        activeBtn = null;
-      }
-    } else {
-      // Find visible button in proximity
-      const buttons = document.querySelectorAll(".btn");
-      for (const btn of buttons) {
-        // Quick visibility check (prevent tracking hidden elements)
-        if (btn.offsetWidth === 0 || btn.offsetHeight === 0) continue;
-
-        const rect = btn.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const distX = mx - cx;
-        const distY = my - cy;
-        const distance = Math.hypot(distX, distY);
-        const threshold = 60;
-
-        if (distance < threshold) {
-          activeBtn = btn;
-          cachedCenterX = cx;
-          cachedCenterY = cy;
-
-          // Apply immediate magnetic translation
-          const pullX = distX * 0.35;
-          const pullY = distY * 0.35;
-          btn.style.transition = "transform 0.08s ease-out";
-          btn.style.transform = `translate3d(${pullX}px, ${pullY}px, 0) scale(1.02)`;
-          break;
-        }
-      }
-    }
-  });
-
-  // Reset tracking on scroll to prevent button stickiness
-  window.addEventListener("scroll", () => {
-    if (activeBtn) {
-      resetBtn(activeBtn);
-      activeBtn = null;
-    }
-  });
-
-  function resetBtn(btn) {
-    btn.style.transition = "transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)";
-    btn.style.transform = "translate3d(0, 0, 0) scale(1)";
-  }
-}
-
-// 15. LIGHT/DARK THEME TOGGLE
+// 10. LIGHT/DARK THEME TOGGLE
 function setupThemeToggle() {
   const toggleBtn = document.getElementById("theme-toggle");
   if (!toggleBtn) return;
@@ -1438,44 +1061,29 @@ function setupThemeToggle() {
   const syncTheme = (isDark) => {
     document.documentElement.classList.toggle("dark-mode", isDark);
     document.body.classList.toggle("dark-mode", isDark);
-    SafeStorage.setItem("daffa_portfolio_theme", isDark ? "dark" : "light");
+    SafeStorage.setItem("daffa_retro_theme", isDark ? "dark" : "light");
   };
 
   syncTheme(document.documentElement.classList.contains("dark-mode"));
 
-  let switchTimer;
-
   toggleBtn.addEventListener("click", () => {
     const targetThemeDark = !document.documentElement.classList.contains("dark-mode");
-
-    window.clearTimeout(switchTimer);
-    document.documentElement.classList.add("theme-switching");
-
-    requestAnimationFrame(() => {
-      syncTheme(targetThemeDark);
-    });
-
-    switchTimer = window.setTimeout(() => {
-      document.documentElement.classList.remove("theme-switching");
-    }, 320);
+    syncTheme(targetThemeDark);
   });
 }
 
-// 16. FULLSCREEN IMAGE LIGHTBOX OVERLAY
+// 11. FULLSCREEN IMAGE LIGHTBOX OVERLAY
 function openLightbox(item) {
   const lightbox = document.getElementById("image-lightbox");
-  const lightboxImgContainer = lightbox.querySelector(".lightbox-content");
-
+  const lightboxImgContainer = lightbox ? lightbox.querySelector(".lightbox-content") : null;
   if (!lightbox || !lightboxImgContainer) return;
 
-  if (item.type === 'image') {
+  if (item.type === "image") {
     lightboxImgContainer.innerHTML = `<img id="lightbox-img" src="${item.src}" alt="Zoomed Image">`;
   } else {
     lightboxImgContainer.innerHTML = `
-      <div class="project-thumb-placeholder" style="background: ${item.bg}; width: 85vw; height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5rem; text-align: center; border-radius: var(--radius-md); box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.08);">
-        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: ${item.strokeColor}"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-        <span style="font-size: 1.5rem; font-weight: 700; color: ${item.strokeColor}; text-transform: uppercase; letter-spacing: 0.05em;">${item.label}</span>
-        <span style="font-size: 1rem; color: ${item.strokeColor}; opacity: 0.8; max-width: 80%;">${item.title}</span>
+      <div style="width: 80vw; max-width: 720px; aspect-ratio: 16/10; border: 3px solid #16122c;">
+        ${buildRetroProjectSceneSVG(item.title, item.label, item.sceneIdx)}
       </div>
     `;
   }
@@ -1487,7 +1095,6 @@ function openLightbox(item) {
 function setupLightbox() {
   const lightbox = document.getElementById("image-lightbox");
   const closeBtn = document.getElementById("lightbox-close");
-
   if (!lightbox) return;
 
   const closeLightbox = () => {
