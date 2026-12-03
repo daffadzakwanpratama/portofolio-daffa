@@ -212,7 +212,13 @@ function renderProfile() {
   const avatarVisual = document.getElementById("avatar-visual");
   if (avatarVisual) {
     if (profile.avatar) {
-      avatarVisual.innerHTML = `<img src="${profile.avatar}" alt="${profile.name}" class="avatar-image">`;
+      avatarVisual.innerHTML = `
+        <div class="avatar-reveal" id="avatar-reveal">
+          <img src="${profile.avatar}" alt="${profile.name}" class="avatar-image avatar-image--bw" draggable="false">
+          <img src="${profile.avatar}" alt="" aria-hidden="true" class="avatar-image avatar-image--color" draggable="false">
+        </div>
+      `;
+      setupAvatarReveal();
     } else {
       const initials = (profile.name || "D").split(" ").map(n => n[0]).slice(0, 2).join("").toUpperCase();
       avatarVisual.innerHTML = `<span class="avatar-monogram">${initials}</span>`;
@@ -823,5 +829,44 @@ function setupThemeToggle() {
   sync(document.documentElement.classList.contains("dark-mode"));
   toggleBtn.addEventListener("click", () => {
     sync(!document.documentElement.classList.contains("dark-mode"));
+  });
+}
+
+function setupAvatarReveal() {
+  const container = document.getElementById("avatar-reveal");
+  if (!container || container.dataset.revealBound === "true") return;
+  container.dataset.revealBound = "true";
+
+  const setOrigin = (e) => {
+    const rect = container.getBoundingClientRect();
+    const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+    const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+    const maxRadius = Math.hypot(
+      Math.max(x, rect.width - x),
+      Math.max(y, rect.height - y)
+    ) + 8;
+
+    container.style.setProperty("--reveal-x", `${x.toFixed(1)}px`);
+    container.style.setProperty("--reveal-y", `${y.toFixed(1)}px`);
+    container.style.setProperty("--reveal-r", `${Math.ceil(maxRadius)}px`);
+  };
+
+  container.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "touch") return;
+    setOrigin(e);
+    container.classList.add("is-color-revealed");
+  });
+
+  container.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "touch") return;
+    setOrigin(e);
+    container.classList.remove("is-color-revealed");
+  });
+
+  container.addEventListener("click", (e) => {
+    if (e.pointerType === "touch" || (window.matchMedia && window.matchMedia("(hover: none)").matches)) {
+      setOrigin(e);
+      container.classList.toggle("is-color-revealed");
+    }
   });
 }

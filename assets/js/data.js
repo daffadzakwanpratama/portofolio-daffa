@@ -114,12 +114,12 @@ function makeAvatarSvg() {
 
 // Default dummy portfolio data (AI-Assisted Web Builder)
 const defaultPortfolioData = {
-  dataVersion: 2,
+  dataVersion: 4,
   profile: {
     name: "Daffa",
     title: "AI-Assisted Web Builder",
-    bio: "Saya fokus merancang dan membangun website modern yang cepat, rapi, dan mudah digunakan untuk bisnis maupun personal branding. Menggabungkan kepekaan desain, struktur konten yang jelas, serta alur kerja berbasis AI untuk mengubah ide dan referensi menjadi produk web siap pakai.",
-    avatar: makeAvatarSvg(),
+    bio: "Saat ini saya sedang berkuliah di jurusan Sistem Informasi, Universitas Gunadarma, sambil mengeksplorasi pembuatan website dan berbagai tools sehari-hari menggunakan AI. Saya senang mengubah ide sederhana menjadi produk web yang rapi, cepat, dan benar-benar berguna untuk dipakai.",
+    avatar: "assets/img/profile-daffa.jpg",
     resumeUrl: "#",
     location: "Jakarta, Indonesia",
     email: "daffa.web@example.com",
