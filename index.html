@@ -30,7 +30,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Standalone Stylesheet -->
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles.css?v=7">
 </head>
 
 <body>
@@ -96,7 +96,10 @@
           <div class="offset-frame offset-frame--right">
             <div class="avatar-box" id="avatar-container">
               <div id="avatar-visual" class="avatar-visual-inner">
-                <span class="avatar-monogram">D</span>
+                <div class="avatar-reveal" id="avatar-reveal">
+                  <img src="assets/img/profile-daffa.jpg" alt="Daffa" class="avatar-image avatar-image--bw" draggable="false">
+                  <img src="assets/img/profile-daffa.jpg" alt="" aria-hidden="true" class="avatar-image avatar-image--color" draggable="false">
+                </div>
               </div>
             </div>
           </div>
@@ -115,7 +118,40 @@
         <div class="services-grid">
           <article class="service-item reveal">
             <div class="service-box">
-              <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              <svg class="service-illus" width="240" height="160" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Desktop Browser Frame -->
+                <rect x="18" y="22" width="156" height="106" rx="8" class="illus-surface" stroke-width="1.2"/>
+                <path d="M18 30C18 25.5817 21.5817 22 26 22H166C170.418 22 174 25.5817 174 30V38H18V30Z" class="illus-bar"/>
+                <line x1="18" y1="38" x2="174" y2="38" class="illus-line" stroke-width="1"/>
+                <circle cx="29" cy="30" r="2.5" class="illus-muted-fill"/>
+                <circle cx="38" cy="30" r="2.5" class="illus-muted-fill"/>
+                <circle cx="47" cy="30" r="2.5" class="illus-accent-fill"/>
+                <!-- Desktop Content -->
+                <rect x="30" y="50" width="58" height="7" rx="3.5" class="illus-ink-fill"/>
+                <rect x="30" y="63" width="74" height="4.5" rx="2.25" class="illus-muted-fill"/>
+                <rect x="30" y="72" width="52" height="4.5" rx="2.25" class="illus-muted-fill"/>
+                <rect x="30" y="84" width="38" height="11" rx="5.5" class="illus-accent-fill illus-anim-cta"/>
+                <rect x="114" y="49" width="48" height="46" rx="5" class="illus-bar illus-anim-hero-card"/>
+                <rect x="30" y="104" width="40" height="14" rx="4" class="illus-bar illus-anim-tile illus-tile-1"/>
+                <rect x="76" y="104" width="40" height="14" rx="4" class="illus-bar illus-anim-tile illus-tile-2"/>
+                <rect x="122" y="104" width="40" height="14" rx="4" class="illus-bar illus-anim-tile illus-tile-3"/>
+                <!-- Mini Animated Cursor -->
+                <g class="illus-anim-cursor">
+                  <path d="M52 86L52 99L56.2 95.6L59.4 101.2L61.6 100L58.4 94.4L63 94L52 86Z" class="illus-ink-fill" stroke="var(--bg-card)" stroke-width="1" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Overlapping Mobile Frame -->
+                <g class="illus-float-mobile">
+                  <rect x="154" y="54" width="66" height="86" rx="10" class="illus-surface" stroke-width="1.3"/>
+                  <rect x="177" y="60" width="20" height="3" rx="1.5" class="illus-muted-fill"/>
+                  <rect x="163" y="70" width="48" height="24" rx="4" class="illus-accent-soft"/>
+                  <rect x="169" y="77" width="26" height="4.5" rx="2.25" class="illus-accent-fill"/>
+                  <rect x="169" y="85" width="34" height="3.5" rx="1.75" class="illus-muted-fill"/>
+                  <rect x="163" y="100" width="48" height="10" rx="3" class="illus-bar"/>
+                  <rect x="163" y="114" width="32" height="10" rx="3" class="illus-bar"/>
+                  <rect x="199" y="114" width="12" height="10" rx="3" class="illus-accent-fill"/>
+                </g>
+              </svg>
             </div>
             <h3>WEB DEVELOPMENT</h3>
             <p>Membangun website yang cepat, responsif di semua ukuran layar, dan terstruktur dengan rapi.</p>
@@ -123,7 +159,50 @@
 
           <article class="service-item reveal reveal-delay-1">
             <div class="service-box">
-              <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+              <svg class="service-illus" width="240" height="160" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Connector Lines & Traveling Data Packets -->
+                <line x1="74" y1="80" x2="92" y2="80" class="illus-accent-stroke illus-anim-flow" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="148" y1="80" x2="166" y2="80" class="illus-accent-stroke illus-anim-flow" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <polyline points="88,76 92,80 88,84" class="illus-accent-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="162,76 166,80 162,84" class="illus-accent-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="74" cy="80" r="3" class="illus-accent-fill illus-packet-1"/>
+                <circle cx="148" cy="80" r="3" class="illus-accent-fill illus-packet-2"/>
+
+                <!-- Node 1: Form / CMS -->
+                <g class="illus-node">
+                  <rect x="16" y="44" width="58" height="72" rx="8" class="illus-surface" stroke-width="1.2"/>
+                  <rect x="24" y="54" width="24" height="4.5" rx="2.25" class="illus-ink-fill"/>
+                  <rect x="24" y="65" width="42" height="9" rx="3" class="illus-bar"/>
+                  <rect x="24" y="79" width="42" height="9" rx="3" class="illus-bar"/>
+                  <rect x="24" y="94" width="28" height="11" rx="5.5" class="illus-accent-fill"/>
+                </g>
+
+                <!-- Node 2: Database / Firebase -->
+                <g class="illus-node illus-float-mid">
+                  <rect x="92" y="40" width="56" height="80" rx="8" class="illus-surface illus-accent-border" stroke-width="1.3"/>
+                  <rect x="100" y="48" width="40" height="40" rx="7" class="illus-accent-soft"/>
+                  <ellipse cx="120" cy="60" rx="11" ry="4" class="illus-accent-stroke" stroke-width="1.5"/>
+                  <path d="M109 60V75C109 77.2 113.9 79 120 79C126.1 79 131 77.2 131 75V60" class="illus-accent-stroke" stroke-width="1.5"/>
+                  <path d="M109 67.5C109 69.7 113.9 71.5 120 71.5C126.1 71.5 131 69.7 131 67.5" class="illus-accent-stroke" stroke-width="1.5"/>
+                  <rect x="106" y="96" width="28" height="4.5" rx="2.25" class="illus-ink-fill"/>
+                  <rect x="111" y="105" width="18" height="3.5" rx="1.75" class="illus-muted-fill"/>
+                </g>
+
+                <!-- Node 3: Live Online -->
+                <g class="illus-node illus-float-live">
+                  <rect x="166" y="44" width="58" height="72" rx="8" class="illus-surface" stroke-width="1.2"/>
+                  <circle cx="195" cy="68" r="13" class="illus-bar"/>
+                  <g class="illus-anim-globe">
+                    <circle cx="195" cy="68" r="10" class="illus-accent-stroke" stroke-width="1.3"/>
+                    <ellipse cx="195" cy="68" rx="4.5" ry="10" class="illus-accent-stroke" stroke-width="1.2"/>
+                    <line x1="185" y1="68" x2="205" y2="68" class="illus-accent-stroke" stroke-width="1.2"/>
+                  </g>
+                  <rect x="176" y="91" width="38" height="14" rx="7" class="illus-accent-soft"/>
+                  <circle cx="184" cy="98" r="2.6" class="illus-accent-stroke illus-anim-live-ring" stroke-width="1.2"/>
+                  <circle cx="184" cy="98" r="2.6" class="illus-accent-fill illus-anim-live"/>
+                  <rect x="190" y="96" width="17" height="4" rx="2" class="illus-accent-fill"/>
+                </g>
+              </svg>
             </div>
             <h3>WEBSITE SETUP</h3>
             <p>Menyiapkan form kontak, CMS sederhana, Firebase, dan deploy hingga website siap diakses online.</p>
@@ -131,7 +210,48 @@
 
           <article class="service-item reveal reveal-delay-2">
             <div class="service-box">
-              <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+              <svg class="service-illus" width="240" height="160" viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Left Card: Prompt / Idea -->
+                <rect x="16" y="34" width="84" height="92" rx="8" class="illus-surface" stroke-width="1.2"/>
+                <rect x="26" y="44" width="22" height="22" rx="6" class="illus-accent-soft"/>
+                <path d="M37 49L38.6 53.4L43 55L38.6 56.6L37 61L35.4 56.6L31 55L35.4 53.4L37 49Z" class="illus-accent-fill illus-anim-sparkle"/>
+                <rect x="54" y="48" width="34" height="5" rx="2.5" class="illus-ink-fill"/>
+                <rect x="54" y="57" width="24" height="4" rx="2" class="illus-muted-fill"/>
+                <rect x="26" y="75" width="64" height="4.5" rx="2.25" class="illus-muted-fill"/>
+                <rect x="26" y="84" width="50" height="4.5" rx="2.25" class="illus-muted-fill"/>
+                <rect x="26" y="96" width="64" height="20" rx="5" class="illus-bar"/>
+                <rect x="33" y="103" width="24" height="6" rx="3" class="illus-accent-fill"/>
+
+                <!-- Center Arrow -->
+                <g class="illus-arrow-nudge">
+                  <line x1="107" y1="80" x2="127" y2="80" class="illus-accent-stroke" stroke-width="1.8" stroke-linecap="round"/>
+                  <polyline points="122,74 128,80 122,86" class="illus-accent-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Right Card: Clean Code Block -->
+                <g class="illus-float-code">
+                  <rect x="136" y="26" width="88" height="108" rx="8" class="illus-surface illus-accent-border" stroke-width="1.2"/>
+                  <path d="M136 34C136 29.5817 139.582 26 144 26H216C220.418 26 224 29.5817 224 34V42H136V34Z" class="illus-bar"/>
+                  <line x1="136" y1="42" x2="224" y2="42" class="illus-line" stroke-width="1"/>
+                  <circle cx="147" cy="34" r="2.3" class="illus-muted-fill"/>
+                  <circle cx="155" cy="34" r="2.3" class="illus-muted-fill"/>
+                  <circle cx="163" cy="34" r="2.3" class="illus-accent-fill"/>
+                  <!-- Code Lines -->
+                  <rect x="146" y="52" width="22" height="4.5" rx="2.25" class="illus-accent-fill illus-anim-code illus-code-1"/>
+                  <rect x="172" y="52" width="32" height="4.5" rx="2.25" class="illus-ink-fill illus-anim-code illus-code-1"/>
+                  <rect x="154" y="64" width="46" height="4.5" rx="2.25" class="illus-muted-fill illus-anim-code illus-code-2"/>
+                  <rect x="154" y="76" width="28" height="4.5" rx="2.25" class="illus-accent-fill illus-anim-code illus-code-3"/>
+                  <rect x="186" y="76" width="22" height="4.5" rx="2.25" class="illus-muted-fill illus-anim-code illus-code-3"/>
+                  <rect x="154" y="88" width="52" height="4.5" rx="2.25" class="illus-muted-fill illus-anim-code illus-code-4"/>
+                  <rect x="146" y="100" width="20" height="4.5" rx="2.25" class="illus-ink-fill illus-anim-code illus-code-5"/>
+                  <!-- Production Check Badge -->
+                  <circle cx="209" cy="118" r="9" class="illus-accent-stroke illus-anim-badge-ring" stroke-width="1.5"/>
+                  <g class="illus-anim-badge">
+                    <circle cx="209" cy="118" r="9" class="illus-accent-fill"/>
+                    <polyline points="205,118 208,121 213.5,115.5" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                </g>
+              </svg>
             </div>
             <h3>AI TO PRODUCTION</h3>
             <p>Mengubah referensi dan ide visual menggunakan AI menjadi kode website bersih dan siap pakai.</p>
@@ -140,55 +260,53 @@
       </div>
     </section>
 
-    <!-- ABOUT ME SECTION (MIRRORED SPLIT) -->
+    <!-- ABOUT ME SECTION (EDITORIAL 2-COLUMN) -->
     <section class="section" id="about">
-      <div class="container about-grid">
-        <div class="about-visual reveal">
-          <div class="offset-frame offset-frame--left">
-            <div class="about-stat-box">
-              <div class="stat-pair">
-                <div class="stat-block">
-                  <strong id="stat-projects-count">3</strong>
-                  <span>Proyek</span>
-                </div>
-                <div class="stat-block">
-                  <strong id="stat-experience-years">1+</strong>
-                  <span>Tahun</span>
-                </div>
-              </div>
-              <span class="about-status-line" id="hero-status-badge">Terbuka untuk magang &amp; freelance</span>
-            </div>
-          </div>
+      <div class="container">
+        <div class="section-head-center reveal">
+          <h2 class="heading-upper">TENTANG SAYA</h2>
+          <div class="short-rule short-rule--center"></div>
         </div>
 
-        <div class="about-content reveal reveal-delay-1">
-          <h2 class="heading-upper">TENTANG SAYA</h2>
-          <div class="short-rule"></div>
+        <div class="about-editorial">
+          <div class="about-story reveal">
+            <p class="about-bio" id="about-bio">
+              Saat ini saya sedang berkuliah di jurusan Sistem Informasi, Universitas Gunadarma, sambil mengeksplorasi pembuatan website dan berbagai tools sehari-hari menggunakan AI. Saya senang mengubah ide sederhana menjadi produk web yang rapi, cepat, dan benar-benar berguna untuk dipakai.
+            </p>
+            <p class="about-bio about-bio--personal">
+              Di luar layar, saya suka menonton film. <em>Forrest Gump</em> adalah film yang paling menginspirasi saya &mdash; pengingat untuk terus bergerak maju dan tidak terlalu banyak dipikirkan. Prinsip yang sama saya bawa saat berkarya: mulai dulu, rapikan sambil jalan, dan terus berkembang.
+            </p>
 
-          <p class="about-bio" id="about-bio">
-            Saya fokus merancang dan membangun website modern yang cepat, rapi, dan mudah digunakan. Menggabungkan arah visual yang jelas, struktur yang teratur, dan alur kerja berbasis AI untuk mengubah ide menjadi produk web siap pakai.
-          </p>
+            <div class="about-cv-wrap">
+              <a href="#" class="cv-capsule-btn download-cv-btn" id="btn-download-cv">
+                <span class="cv-capsule-text">Unduh CV / Resume</span>
+                <span class="cv-capsule-icon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v12"></path><polyline points="7 12 12 17 17 12"></polyline><line x1="6" y1="20" x2="18" y2="20"></line></svg>
+                </span>
+              </a>
+            </div>
+          </div>
 
-          <ul class="checklist">
-            <li>
-              <span class="check-icon" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </span>
-              <span><strong id="about-name">Daffa</strong> &mdash; <span id="about-title">AI-Assisted Web Builder</span></span>
-            </li>
-            <li>
-              <span class="check-icon" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </span>
-              <span>Berbasis di <span id="detail-location">Jakarta, Indonesia</span> (<span id="detail-email">daffa@example.com</span>)</span>
-            </li>
-            <li>
-              <span class="check-icon" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </span>
-              <span>Dokumen profil: <a href="#" class="inline-link download-cv-btn" id="btn-download-cv">Unduh CV / Resume</a></span>
-            </li>
-          </ul>
+          <aside class="about-notes reveal reveal-delay-1" aria-label="Catatan singkat pribadi">
+            <dl class="about-notes-list">
+              <div class="about-note-row">
+                <dt>Pendidikan</dt>
+                <dd>Sistem Informasi, Universitas Gunadarma</dd>
+              </div>
+              <div class="about-note-row">
+                <dt>Fokus</dt>
+                <dd>Website &amp; AI Everyday Tools</dd>
+              </div>
+              <div class="about-note-row">
+                <dt>Film Favorit</dt>
+                <dd><em>Forrest Gump</em></dd>
+              </div>
+              <div class="about-note-row">
+                <dt>Prinsip</dt>
+                <dd>Terus bergerak, jangan terlalu banyak dipikirkan</dd>
+              </div>
+            </dl>
+          </aside>
         </div>
       </div>
     </section>
@@ -327,8 +445,8 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 
   <!-- JS Code Files -->
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/data.js?v=5"></script>
+  <script src="assets/js/app.js?v=5"></script>
 </body>
 
 </html>
