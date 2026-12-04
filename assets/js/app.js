@@ -128,10 +128,181 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function renderAllSections() {
   renderProfile();
+  renderTimeline();
+  renderCertifications();
   renderSkills();
   renderProjectFilters();
   renderProjects("All");
   setupScrollReveal();
+}
+
+function renderTimeline() {
+  const data = AppState.getData();
+  const expContainer = document.getElementById("timeline-experience-target");
+  const eduContainer = document.getElementById("timeline-education-target");
+
+  const renderItems = (container, items, isExperience) => {
+    if (!container) return;
+    if (!Array.isArray(items) || !items.length) {
+      container.innerHTML = `<p class="timeline-empty">Belum ada data ${isExperience ? "pengalaman" : "pendidikan"}.</p>`;
+      return;
+    }
+
+    container.innerHTML = "";
+
+    items.forEach((item) => {
+      const title = isExperience ? (item.role || "") : (item.degree || "");
+      const org = isExperience ? (item.company || "") : (item.institution || "");
+      const typeBadge = isExperience && item.type
+        ? `<span class="timeline-type-pill">${item.type}</span>`
+        : "";
+
+      let descHtml = "";
+      if (Array.isArray(item.description) && item.description.length) {
+        descHtml = `<ul class="timeline-points">${item.description.map(pt => `<li>${pt}</li>`).join("")}</ul>`;
+      } else if (typeof item.description === "string" && item.description.trim()) {
+        descHtml = `<p class="timeline-desc">${item.description}</p>`;
+      }
+
+      const article = document.createElement("article");
+      article.className = "timeline-entry";
+      article.innerHTML = `
+        <div class="timeline-meta">
+          <span class="timeline-period">${item.period || ""}</span>
+          ${typeBadge}
+        </div>
+        <h4 class="timeline-role">${title}</h4>
+        <p class="timeline-org">${org}</p>
+        ${descHtml}
+      `;
+
+      const photos = isExperience && Array.isArray(item.photos)
+        ? item.photos.filter(p => p && p.src)
+        : [];
+
+      if (photos.length) {
+        const photoToggleWrap = document.createElement("div");
+        photoToggleWrap.className = "exp-photos-accordion";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "exp-photos-toggle";
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.setAttribute("aria-label", `Lihat ${photos.length} foto dokumentasi`);
+        toggleBtn.setAttribute("title", "Foto dokumentasi");
+        toggleBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          <span class="exp-photos-count">${photos.length}</span>
+          <svg class="exp-photos-chevron" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        `;
+
+        const drawer = document.createElement("div");
+        drawer.className = "exp-photo-drawer";
+        drawer.setAttribute("aria-hidden", "true");
+
+        const drawerInner = document.createElement("div");
+        drawerInner.className = "exp-photo-drawer-inner";
+
+        const strip = document.createElement("div");
+        strip.className = "exp-photo-strip";
+
+        photos.forEach((photo) => {
+          const fig = document.createElement("figure");
+          fig.className = "exp-photo-card";
+          const captionText = (photo.caption || "").trim();
+
+          fig.innerHTML = `
+            <button type="button" class="exp-photo-btn" aria-label="Perbesar foto ${captionText || title}">
+              <img src="${photo.src}" alt="${captionText || title}" loading="lazy">
+            </button>
+            ${captionText ? `<figcaption class="exp-photo-caption">${captionText}</figcaption>` : ""}
+          `;
+
+          fig.querySelector(".exp-photo-btn").addEventListener("click", () => {
+            openLightbox({
+              type: "image",
+              src: photo.src,
+              label: captionText || `${title} — ${org}`
+            });
+          });
+
+          strip.appendChild(fig);
+        });
+
+        drawerInner.appendChild(strip);
+        drawer.appendChild(drawerInner);
+
+        toggleBtn.addEventListener("click", () => {
+          const isOpen = photoToggleWrap.classList.toggle("is-open");
+          toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          toggleBtn.setAttribute("aria-label", isOpen ? "Tutup foto dokumentasi" : `Lihat ${photos.length} foto dokumentasi`);
+          drawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
+        });
+
+        photoToggleWrap.appendChild(toggleBtn);
+        photoToggleWrap.appendChild(drawer);
+        article.appendChild(photoToggleWrap);
+      }
+
+      container.appendChild(article);
+    });
+  };
+
+  renderItems(expContainer, data ? data.experiences : [], true);
+  renderItems(eduContainer, data ? data.educations : [], false);
+}
+
+function renderCertifications() {
+  const data = AppState.getData();
+  const block = document.getElementById("cert-gallery-block");
+  const container = document.getElementById("certifications-target");
+  if (!container) return;
+
+  const certs = data && Array.isArray(data.certifications) ? data.certifications : [];
+  if (!certs.length) {
+    if (block) block.style.display = "none";
+    return;
+  }
+
+  if (block) block.style.display = "";
+  container.innerHTML = "";
+
+  certs.forEach((cert) => {
+    const card = document.createElement("article");
+    card.className = "cert-card";
+
+    const hasImage = Boolean(cert.image && cert.image.trim());
+    const thumbHtml = hasImage
+      ? `<img src="${cert.image}" alt="Sertifikat ${cert.title || ""}" loading="lazy">
+         <span class="cert-zoom-pill">Lihat Foto</span>`
+      : `<div class="cert-thumb-placeholder"><span>SERTIFIKAT</span></div>`;
+
+    card.innerHTML = `
+      <button type="button" class="cert-thumb" ${hasImage ? "" : "disabled"} aria-label="Perbesar sertifikat ${cert.title || ""}">
+        ${thumbHtml}
+      </button>
+      <div class="cert-info">
+        <div class="cert-meta-row">
+          <span class="cert-issuer">${cert.issuer || ""}</span>
+          ${cert.year ? `<span class="cert-year">${cert.year}</span>` : ""}
+        </div>
+        <h4 class="cert-title">${cert.title || ""}</h4>
+      </div>
+    `;
+
+    if (hasImage) {
+      const thumbBtn = card.querySelector(".cert-thumb");
+      thumbBtn.addEventListener("click", () => {
+        openLightbox({
+          type: "image",
+          src: cert.image,
+          label: `${cert.title || "Sertifikat"}${cert.issuer ? " — " + cert.issuer : ""}`
+        });
+      });
+    }
+
+    container.appendChild(card);
+  });
 }
 
 // 1. RENDER PROFILE

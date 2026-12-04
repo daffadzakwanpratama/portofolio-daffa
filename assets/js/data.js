@@ -112,9 +112,63 @@ function makeAvatarSvg() {
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
+function makeCertificateSvg({ title, issuer, year, tone = "light" }) {
+  const isDark = tone === "dark";
+  const bg = isDark ? "#221b17" : "#f6f1e9";
+  const card = isDark ? "#2c231e" : "#fcfaf6";
+  const ink = isDark ? "#f5ede3" : "#2c221e";
+  const muted = isDark ? "#a9988a" : "#7c6b60";
+  const accent = isDark ? "#c88a5b" : "#8c5a3c";
+  const line = isDark ? "#43362e" : "#ddd2c3";
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+    <rect width="480" height="360" fill="${bg}"/>
+    <rect x="20" y="20" width="440" height="320" rx="8" fill="${card}" stroke="${line}" stroke-width="1.5"/>
+    <rect x="32" y="32" width="416" height="296" rx="4" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="240" y="84" text-anchor="middle" fill="${accent}" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="3">CERTIFICATE OF COMPLETION</text>
+    <line x1="185" y1="98" x2="295" y2="98" stroke="${accent}" stroke-width="1.5"/>
+    <text x="240" y="142" text-anchor="middle" fill="${muted}" font-family="sans-serif" font-size="11">Diberikan kepada Daffa atas pencapaian</text>
+    <text x="240" y="182" text-anchor="middle" fill="${ink}" font-family="Georgia, serif" font-size="21" font-weight="700">${title}</text>
+    <text x="240" y="216" text-anchor="middle" fill="${muted}" font-family="sans-serif" font-size="13" font-weight="600">${issuer}</text>
+    <line x1="88" y1="264" x2="210" y2="264" stroke="${line}" stroke-width="1.2"/>
+    <text x="149" y="284" text-anchor="middle" fill="${muted}" font-family="sans-serif" font-size="10">Tahun ${year}</text>
+    <circle cx="356" cy="264" r="24" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-width="1.5"/>
+    <circle cx="356" cy="264" r="15" fill="${accent}"/>
+    <polyline points="349,264 354,269 364,259" fill="none" stroke="${card}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+function makeActivitySvg({ label, sub, tone = "light" }) {
+  const isDark = tone === "dark";
+  const bg = isDark ? "#221b17" : "#ebe2d5";
+  const card = isDark ? "#2c231e" : "#fcfaf6";
+  const ink = isDark ? "#f5ede3" : "#2c221e";
+  const muted = isDark ? "#a9988a" : "#7c6b60";
+  const accent = isDark ? "#c88a5b" : "#8c5a3c";
+  const line = isDark ? "#43362e" : "#ddd2c3";
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+    <rect width="400" height="280" fill="${bg}"/>
+    <rect x="24" y="24" width="352" height="232" rx="10" fill="${card}" stroke="${line}" stroke-width="1.5"/>
+    <rect x="44" y="46" width="126" height="84" rx="6" fill="${bg}"/>
+    <circle cx="84" cy="78" r="14" fill="${accent}" fill-opacity="0.25"/>
+    <path d="M54 122 L86 92 L114 114 L136 98 L160 122 Z" fill="${accent}" fill-opacity="0.65"/>
+    <rect x="186" y="54" width="150" height="10" rx="5" fill="${ink}" fill-opacity="0.82"/>
+    <rect x="186" y="76" width="118" height="7" rx="3.5" fill="${muted}" fill-opacity="0.55"/>
+    <rect x="186" y="92" width="134" height="7" rx="3.5" fill="${muted}" fill-opacity="0.45"/>
+    <rect x="186" y="110" width="76" height="16" rx="8" fill="${accent}"/>
+    <line x1="44" y1="154" x2="356" y2="154" stroke="${line}" stroke-width="1"/>
+    <text x="44" y="188" fill="${ink}" font-family="Georgia, serif" font-size="16" font-weight="700">${label}</text>
+    <text x="44" y="214" fill="${muted}" font-family="sans-serif" font-size="12" font-weight="500">${sub}</text>
+    <text x="44" y="238" fill="${accent}" font-family="sans-serif" font-size="10" font-weight="700" letter-spacing="1.2">DOKUMENTASI KEGIATAN</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
 // Default dummy portfolio data (AI-Assisted Web Builder)
 const defaultPortfolioData = {
-  dataVersion: 4,
+  dataVersion: 7,
   profile: {
     name: "Daffa",
     title: "AI-Assisted Web Builder",
@@ -290,6 +344,16 @@ const defaultPortfolioData = {
         "Membangun website profil bisnis, portofolio, dan katalog produk dengan desain minimalis yang ringan dan responsif.",
         "Mengintegrasikan formulir kontak otomatis, Firebase CMS, serta deployment cepat ke GitHub dan Netlify/Vercel.",
         "Melakukan redesign UI agar tampilan website klien lebih rapi, cepat dimuat, dan nyaman dibaca di ponsel."
+      ],
+      photos: [
+        {
+          src: makeActivitySvg({ label: "Membangun UI & Prototyping", sub: "Eksplorasi layout & komponen web dengan AI", tone: "light" }),
+          caption: "Sesi desain & prototyping web klien"
+        },
+        {
+          src: makeActivitySvg({ label: "Testing & Deploy Live", sub: "Uji tampilan responsif desktop & mobile", tone: "dark" }),
+          caption: "Pengujian responsif sebelum rilis"
+        }
       ]
     },
     {
@@ -301,23 +365,38 @@ const defaultPortfolioData = {
       description: [
         "Membantu merapikan antarmuka panel admin dan halaman produk berbasis web.",
         "Menguji responsivitas tampilan di berbagai ukuran layar serta memperbaiki bug tata letak."
+      ],
+      photos: [
+        {
+          src: makeActivitySvg({ label: "Kolaborasi Tim Frontend", sub: "Review tampilan panel admin & perbaikan UI", tone: "light" }),
+          caption: "Review antarmuka panel admin"
+        }
       ]
     }
   ],
   educations: [
     {
       id: "edu1",
-      institution: "Universitas Bina Nusantara",
-      degree: "S.Kom, Teknik Informatika",
-      period: "2022 - 2026",
-      description: "Mempelajari pengembangan web, struktur data, interaksi manusia dan komputer, serta sistem basis data."
+      institution: "Universitas Gunadarma",
+      degree: "S1 Sistem Informasi",
+      period: "Sekarang",
+      description: "Mempelajari pengembangan sistem informasi, pembuatan website, basis data, serta pemanfaatan teknologi dan AI untuk membangun solusi digital sehari-hari."
+    }
+  ],
+  certifications: [
+    {
+      id: "cert1",
+      title: "Web & Frontend Developer",
+      issuer: "Dicoding Academy Indonesia",
+      year: "2024",
+      image: makeCertificateSvg({ title: "Web & Frontend Developer", issuer: "Dicoding Academy Indonesia", year: "2024", tone: "light" })
     },
     {
-      id: "edu2",
-      institution: "Dicoding Academy Indonesia",
-      degree: "Sertifikasi Web & Frontend Developer",
-      period: "2024",
-      description: "Menyelesaikan kurikulum dasar hingga lanjutan untuk membangun aplikasi web yang responsif dan terstruktur."
+      id: "cert2",
+      title: "Responsive Web & UI Fundamentals",
+      issuer: "Sertifikasi Kompetensi Web",
+      year: "2025",
+      image: makeCertificateSvg({ title: "Responsive Web & UI", issuer: "Sertifikasi Kompetensi Web", year: "2025", tone: "dark" })
     }
   ]
 };
