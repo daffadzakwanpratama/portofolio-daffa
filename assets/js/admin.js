@@ -161,6 +161,10 @@ document.addEventListener("DOMContentLoaded", () => {
                   AppState.data.projectCategories = window.defaultPortfolioData.projectCategories || ["Frontend", "Backend", "Fullstack"];
                   updated = true;
                 }
+                if (!Array.isArray(AppState.data.certifications)) {
+                  AppState.data.certifications = window.defaultPortfolioData.certifications || [];
+                  updated = true;
+                }
                 if (updated) {
                   AppState.save();
                 }
@@ -879,9 +883,24 @@ function initTimelinePanel() {
   // Interior tabs
   const tabBtnExp = document.getElementById("tab-btn-exp");
   const tabBtnEdu = document.getElementById("tab-btn-edu");
+  const tabBtnCert = document.getElementById("tab-btn-cert");
   const typeHidden = document.getElementById("timeline-type-hidden");
 
   let currentTabType = "experience"; // Default
+
+  const renderCertPreview = (imgSrc) => {
+    const previewBox = document.getElementById("cert-image-preview");
+    const delBtn = document.getElementById("btn-delete-cert-img");
+    if (!previewBox) return;
+
+    if (imgSrc) {
+      previewBox.innerHTML = `<img src="${imgSrc}" alt="Pratinjau Sertifikat" style="width:100%; height:100%; object-fit:cover;">`;
+      if (delBtn) delBtn.style.display = "inline-flex";
+    } else {
+      previewBox.innerHTML = `<span style="font-size:0.7rem; color:var(--text-muted); font-weight:600;">4:3</span>`;
+      if (delBtn) delBtn.style.display = "none";
+    }
+  };
 
   const renderTimelineFields = (type) => {
     fieldsTarget.innerHTML = "";
@@ -921,31 +940,105 @@ function initTimelinePanel() {
             + Tambah Baris Deskripsi
           </button>
         </div>
+        <div class="form-group form-fullwidth" style="margin-top: 1.25rem;">
+          <label class="form-label">Foto Dokumentasi Kegiatan (Opsional)</label>
+          <div id="exp-photos-builder" style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:0.75rem;"></div>
+          <input type="file" id="exp-photo-file-input" accept="image/*" multiple style="display:none;">
+          <button type="button" class="btn btn-secondary" id="btn-add-exp-photo">+ Tambah Foto Dokumentasi</button>
+          <small style="display:block; margin-top:0.45rem; color: var(--text-muted); font-size: 0.75rem;">Bisa pilih lebih dari 1 foto. Isi keterangan singkat untuk menjelaskan kegiatan di foto.</small>
+        </div>
       `;
 
       // Set up click action to add bullet point rows
       document.getElementById("btn-add-desc-row").addEventListener("click", () => addDescInputRow(""));
       addDescInputRow(""); // Add first blank row by default
-    } else {
+
+      // Set up experience photo uploader
+      const expPhotoInput = document.getElementById("exp-photo-file-input");
+      document.getElementById("btn-add-exp-photo").addEventListener("click", () => expPhotoInput.click());
+      expPhotoInput.addEventListener("change", (ev) => {
+        const files = Array.from(ev.target.files || []);
+        files.forEach(file => {
+          compressImage(file, 960, 720, 0.78, (dataUrl) => {
+            addExpPhotoRow(dataUrl, "");
+          });
+        });
+        expPhotoInput.value = "";
+      });
+    } else if (type === "education") {
       // Education
       fieldsTarget.innerHTML = `
         <div class="form-group">
-          <label for="timeline-degree" class="form-label">Gelar / Bidang Pendidikan / Sertifikasi</label>
-          <input type="text" id="timeline-degree" class="form-input" placeholder="Contoh: Sarjana Komputer, Teknik Informatika" required>
+          <label for="timeline-degree" class="form-label">Gelar / Jurusan Pendidikan</label>
+          <input type="text" id="timeline-degree" class="form-input" placeholder="Contoh: S1 Sistem Informasi" required>
         </div>
         <div class="form-group">
-          <label for="timeline-institution" class="form-label">Lembaga / Universitas</label>
-          <input type="text" id="timeline-institution" class="form-input" placeholder="Contoh: Universitas Indonesia" required>
+          <label for="timeline-institution" class="form-label">Universitas / Sekolah</label>
+          <input type="text" id="timeline-institution" class="form-input" placeholder="Contoh: Universitas Gunadarma" required>
         </div>
         <div class="form-group">
-          <label for="timeline-period" class="form-label">Periode / Tahun Lulus</label>
-          <input type="text" id="timeline-period" class="form-input" placeholder="Contoh: 2022 - 2026 atau 2024" required>
+          <label for="timeline-period" class="form-label">Periode / Tahun</label>
+          <input type="text" id="timeline-period" class="form-input" placeholder="Contoh: 2023 - Sekarang" required>
         </div>
         <div class="form-group form-fullwidth" style="margin-top: 1rem;">
-          <label for="timeline-description" class="form-label">Deskripsi Tambahan / Info Pendukung</label>
-          <textarea id="timeline-description" class="form-input form-textarea" placeholder="Tulis rincian konsentrasi studi, nilai IPK, atau materi sertifikasi..."></textarea>
+          <label for="timeline-description" class="form-label">Deskripsi Tambahan / Konsentrasi Studi</label>
+          <textarea id="timeline-description" class="form-input form-textarea" placeholder="Tulis rincian konsentrasi studi atau kegiatan akademik..."></textarea>
         </div>
       `;
+    } else {
+      // Certification with Photo Upload
+      fieldsTarget.innerHTML = `
+        <div class="form-group">
+          <label for="cert-title-input" class="form-label">Nama Sertifikasi</label>
+          <input type="text" id="cert-title-input" class="form-input" placeholder="Contoh: Web & Frontend Developer" required>
+        </div>
+        <div class="form-grid" style="margin-top: 1rem;">
+          <div class="form-group">
+            <label for="cert-issuer-input" class="form-label">Penerbit / Lembaga</label>
+            <input type="text" id="cert-issuer-input" class="form-input" placeholder="Contoh: Dicoding Academy" required>
+          </div>
+          <div class="form-group">
+            <label for="timeline-period" class="form-label">Tahun</label>
+            <input type="text" id="timeline-period" class="form-input" placeholder="Contoh: 2025" required>
+          </div>
+        </div>
+        <div class="form-group form-fullwidth" style="margin-top: 1rem;">
+          <label class="form-label">Foto Sertifikat (Rasio 4:3)</label>
+          <div class="avatar-uploader-container">
+            <div class="avatar-preview-wrapper">
+              <div class="avatar-preview-box" id="cert-image-preview" style="border-radius: 6px; width: 96px; height: 72px;"></div>
+            </div>
+            <div class="avatar-upload-actions">
+              <div class="avatar-upload-actions-buttons">
+                <button type="button" class="btn btn-secondary" id="btn-choose-cert-img">Pilih Foto Sertifikat</button>
+                <button type="button" class="btn btn-danger" id="btn-delete-cert-img" style="display: none;">Hapus</button>
+              </div>
+              <input type="file" id="cert-image-file" accept="image/*" style="display: none;">
+              <input type="hidden" id="cert-image-value" value="">
+              <small style="color: var(--text-muted); font-size: 0.75rem;">JPG/PNG otomatis dikompres agar ringan di Firestore.</small>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderCertPreview("");
+
+      const fileInput = document.getElementById("cert-image-file");
+      const hiddenInput = document.getElementById("cert-image-value");
+      document.getElementById("btn-choose-cert-img").addEventListener("click", () => fileInput.click());
+      document.getElementById("btn-delete-cert-img").addEventListener("click", () => {
+        hiddenInput.value = "";
+        fileInput.value = "";
+        renderCertPreview("");
+      });
+      fileInput.addEventListener("change", (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        compressImage(file, 1000, 750, 0.8, (dataUrl) => {
+          hiddenInput.value = dataUrl;
+          renderCertPreview(dataUrl);
+        });
+      });
     }
   };
 
@@ -975,17 +1068,49 @@ function initTimelinePanel() {
     container.appendChild(row);
   };
 
+  // Helper dynamic photo + caption rows for Experience
+  const addExpPhotoRow = (src = "", caption = "") => {
+    const container = document.getElementById("exp-photos-builder");
+    if (!container || !src) return;
+
+    const row = document.createElement("div");
+    row.className = "exp-photo-admin-row";
+    row.style.cssText = "display:flex; align-items:center; gap:0.75rem; padding:0.5rem; border:1px solid var(--border-light); border-radius:8px; background:var(--bg-primary);";
+
+    row.innerHTML = `
+      <img src="${src}" alt="Dokumentasi" style="width:64px; height:48px; object-fit:cover; border-radius:4px; flex-shrink:0;">
+      <input type="hidden" class="exp-photo-src-val" value="${src}">
+      <input type="text" class="form-input exp-photo-caption-val" value="${caption.replace(/"/g, "&quot;")}" placeholder="Keterangan kegiatan (misal: Diskusi UI bersama tim)">
+      <button type="button" class="btn-icon-danger btn-remove-exp-photo" aria-label="Hapus foto">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    `;
+
+    row.querySelector(".btn-remove-exp-photo").addEventListener("click", () => row.remove());
+    container.appendChild(row);
+  };
+
   // Render lists of items
   const renderTimelineList = () => {
     const data = AppState.getData();
     const container = document.getElementById("timeline-manager-target");
     container.innerHTML = "";
 
-    const items = currentTabType === "experience" ? data.experiences : data.educations;
-    listTitle.innerText = currentTabType === "experience" ? "Daftar Pengalaman Aktif" : "Daftar Pendidikan Aktif";
+    const items = currentTabType === "experience"
+      ? data.experiences
+      : currentTabType === "education"
+        ? data.educations
+        : (data.certifications || []);
+
+    listTitle.innerText = currentTabType === "experience"
+      ? "Daftar Pengalaman Aktif"
+      : currentTabType === "education"
+        ? "Daftar Pendidikan Aktif"
+        : "Daftar Sertifikasi Aktif";
 
     if (!items || items.length === 0) {
-      container.innerHTML = `<p style='text-align:center; padding: 2rem; color:var(--text-muted);'>Belum ada riwayat ${currentTabType === "experience" ? "pengalaman" : "pendidikan"} ditambahkan.</p>`;
+      const label = currentTabType === "experience" ? "pengalaman" : currentTabType === "education" ? "pendidikan" : "sertifikasi";
+      container.innerHTML = `<p style='text-align:center; padding: 2rem; color:var(--text-muted);'>Belum ada riwayat ${label} ditambahkan.</p>`;
       return;
     }
 
@@ -993,16 +1118,31 @@ function initTimelinePanel() {
       const card = document.createElement("div");
       card.className = "timeline-manager-item";
 
-      const headingTitle = currentTabType === "experience" ? item.role : item.degree;
-      const subtitle = currentTabType === "experience" ? `${item.company} &bull; ${item.type}` : item.institution;
+      const headingTitle = currentTabType === "experience"
+        ? item.role
+        : currentTabType === "education"
+          ? item.degree
+          : item.title;
+      const subtitle = currentTabType === "experience"
+        ? `${item.company} &bull; ${item.type}`
+        : currentTabType === "education"
+          ? item.institution
+          : item.issuer;
+      const periodText = currentTabType === "certification" ? (item.year || "") : (item.period || "");
+      const thumbMarkup = currentTabType === "certification" && item.image
+        ? `<img src="${item.image}" alt="${headingTitle}" style="width:64px; height:48px; object-fit:cover; border-radius:4px; border:1px solid var(--border-light); flex-shrink:0;">`
+        : "";
 
       card.innerHTML = `
         <div class="timeline-manager-header">
-          <div>
-            <h3 class="timeline-manager-title">${headingTitle}</h3>
-            <div class="timeline-manager-subtitle">${subtitle}</div>
+          <div style="display:flex; align-items:center; gap:0.85rem;">
+            ${thumbMarkup}
+            <div>
+              <h3 class="timeline-manager-title">${headingTitle}</h3>
+              <div class="timeline-manager-subtitle">${subtitle}</div>
+            </div>
           </div>
-          <span class="timeline-manager-period">${item.period}</span>
+          <span class="timeline-manager-period">${periodText}</span>
         </div>
         <div class="timeline-manager-actions">
           <button class="btn btn-edit edit-timeline-btn" data-id="${item.id}">Edit</button>
@@ -1029,37 +1169,35 @@ function initTimelinePanel() {
     // Refresh fields builder
     renderTimelineFields(currentTabType);
 
-    formTitle.innerText = currentTabType === "experience" ? "Tambah Pengalaman Baru" : "Tambah Pendidikan Baru";
-    btnSave.innerText = "Simpan Riwayat";
+    formTitle.innerText = currentTabType === "experience"
+      ? "Tambah Pengalaman Baru"
+      : currentTabType === "education"
+        ? "Tambah Pendidikan Baru"
+        : "Tambah Sertifikasi Baru";
+    btnSave.innerText = currentTabType === "certification" ? "Simpan Sertifikasi" : "Simpan Riwayat";
     btnCancel.style.display = "none";
   };
 
   btnCancel.addEventListener("click", resetTimelineForm);
 
-  // Tab switching click listeners
-  tabBtnExp.addEventListener("click", () => {
-    if (currentTabType === "experience") return;
-    currentTabType = "experience";
-    typeHidden.value = "experience";
+  const switchTimelineTab = (nextType) => {
+    if (currentTabType === nextType) return;
+    currentTabType = nextType;
+    typeHidden.value = nextType;
 
-    tabBtnExp.classList.add("active");
-    tabBtnEdu.classList.remove("active");
-
-    resetTimelineForm();
-    renderTimelineList();
-  });
-
-  tabBtnEdu.addEventListener("click", () => {
-    if (currentTabType === "education") return;
-    currentTabType = "education";
-    typeHidden.value = "education";
-
-    tabBtnEdu.classList.add("active");
-    tabBtnExp.classList.remove("active");
+    tabBtnExp.classList.toggle("active", nextType === "experience");
+    tabBtnEdu.classList.toggle("active", nextType === "education");
+    if (tabBtnCert) tabBtnCert.classList.toggle("active", nextType === "certification");
 
     resetTimelineForm();
     renderTimelineList();
-  });
+  };
+
+  tabBtnExp.addEventListener("click", () => switchTimelineTab("experience"));
+  tabBtnEdu.addEventListener("click", () => switchTimelineTab("education"));
+  if (tabBtnCert) {
+    tabBtnCert.addEventListener("click", () => switchTimelineTab("certification"));
+  }
 
   // Initialize view
   renderTimelineFields("experience");
@@ -1085,6 +1223,15 @@ function initTimelinePanel() {
         if (val) description.push(val);
       });
 
+      // Get optional activity photos
+      const photoRows = document.querySelectorAll(".exp-photo-admin-row");
+      const photos = [];
+      photoRows.forEach(row => {
+        const src = row.querySelector(".exp-photo-src-val").value;
+        const caption = row.querySelector(".exp-photo-caption-val").value.trim();
+        if (src) photos.push({ src, caption });
+      });
+
       if (description.length === 0) {
         alert("Harap masukkan setidaknya satu rincian pekerjaan.");
         return;
@@ -1099,6 +1246,7 @@ function initTimelinePanel() {
           exp.type = type;
           exp.period = period;
           exp.description = description;
+          exp.photos = photos;
           showToast(`Pengalaman di "${company}" diperbarui!`);
         }
       } else {
@@ -1109,12 +1257,13 @@ function initTimelinePanel() {
           company,
           type,
           period,
-          description
+          description,
+          photos
         };
         data.experiences.push(newExp);
         showToast(`Pengalaman kerja di "${company}" berhasil ditambahkan!`);
       }
-    } else {
+    } else if (currentTabType === "education") {
       // Education
       const degree = document.getElementById("timeline-degree").value.trim();
       const institution = document.getElementById("timeline-institution").value.trim();
@@ -1140,6 +1289,32 @@ function initTimelinePanel() {
         data.educations.push(newEdu);
         showToast(`Riwayat pendidikan di "${institution}" berhasil ditambahkan!`);
       }
+    } else {
+      // Certification
+      if (!Array.isArray(data.certifications)) data.certifications = [];
+      const title = document.getElementById("cert-title-input").value.trim();
+      const issuer = document.getElementById("cert-issuer-input").value.trim();
+      const image = document.getElementById("cert-image-value").value;
+
+      if (id) {
+        const cert = data.certifications.find(c => c.id === id);
+        if (cert) {
+          cert.title = title;
+          cert.issuer = issuer;
+          cert.year = period;
+          cert.image = image;
+          showToast(`Sertifikasi "${title}" diperbarui!`);
+        }
+      } else {
+        data.certifications.push({
+          id: "cert_" + Date.now(),
+          title,
+          issuer,
+          year: period,
+          image
+        });
+        showToast(`Sertifikasi "${title}" berhasil ditambahkan!`);
+      }
     }
 
     AppState.save();
@@ -1163,7 +1338,7 @@ function initTimelinePanel() {
           showToast(`Riwayat "${name}" berhasil dihapus.`);
         }
       }
-    } else {
+    } else if (currentTabType === "education") {
       const edu = data.educations.find(e => e.id === itemId);
       if (edu) {
         name = edu.degree;
@@ -1172,6 +1347,17 @@ function initTimelinePanel() {
           AppState.save();
           renderTimelineList();
           showToast(`Riwayat "${name}" berhasil dihapus.`);
+        }
+      }
+    } else {
+      const cert = (data.certifications || []).find(c => c.id === itemId);
+      if (cert) {
+        name = cert.title;
+        if (confirm(`Apakah Anda yakin ingin menghapus sertifikasi "${name}"?`)) {
+          data.certifications = data.certifications.filter(c => c.id !== itemId);
+          AppState.save();
+          renderTimelineList();
+          showToast(`Sertifikasi "${name}" berhasil dihapus.`);
         }
       }
     }
@@ -1199,12 +1385,21 @@ function initTimelinePanel() {
           addDescInputRow(desc);
         });
 
+        // Load existing activity photos
+        const photoContainer = document.getElementById("exp-photos-builder");
+        if (photoContainer) {
+          photoContainer.innerHTML = "";
+          if (Array.isArray(exp.photos)) {
+            exp.photos.forEach(p => addExpPhotoRow(p.src, p.caption || ""));
+          }
+        }
+
         formTitle.innerText = "Edit Pengalaman Kerja";
         btnSave.innerText = "Simpan Perubahan";
         btnCancel.style.display = "inline-flex";
         form.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-    } else {
+    } else if (currentTabType === "education") {
       const edu = data.educations.find(e => e.id === itemId);
       if (edu) {
         document.getElementById("timeline-id-hidden").value = edu.id;
@@ -1214,6 +1409,22 @@ function initTimelinePanel() {
         document.getElementById("timeline-description").value = edu.description || "";
 
         formTitle.innerText = "Edit Riwayat Pendidikan";
+        btnSave.innerText = "Simpan Perubahan";
+        btnCancel.style.display = "inline-flex";
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    } else {
+      const cert = (data.certifications || []).find(c => c.id === itemId);
+      if (cert) {
+        document.getElementById("timeline-id-hidden").value = cert.id;
+        renderTimelineFields("certification");
+        document.getElementById("cert-title-input").value = cert.title || "";
+        document.getElementById("cert-issuer-input").value = cert.issuer || "";
+        document.getElementById("timeline-period").value = cert.year || "";
+        document.getElementById("cert-image-value").value = cert.image || "";
+        renderCertPreview(cert.image || "");
+
+        formTitle.innerText = "Edit Sertifikasi";
         btnSave.innerText = "Simpan Perubahan";
         btnCancel.style.display = "inline-flex";
         form.scrollIntoView({ behavior: "smooth", block: "center" });
