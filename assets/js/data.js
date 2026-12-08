@@ -168,14 +168,14 @@ function makeActivitySvg({ label, sub, tone = "light" }) {
 
 // Default dummy portfolio data (AI-Assisted Web Builder)
 const defaultPortfolioData = {
-  dataVersion: 7,
+  dataVersion: 8,
   profile: {
     name: "Daffa",
     title: "AI-Assisted Web Builder",
-    bio: "Saat ini saya sedang berkuliah di jurusan Sistem Informasi, Universitas Gunadarma, sambil mengeksplorasi pembuatan website dan berbagai tools sehari-hari menggunakan AI. Saya senang mengubah ide sederhana menjadi produk web yang rapi, cepat, dan benar-benar berguna untuk dipakai.",
+    bio: "Mahasiswa Sistem Informasi di Universitas Gunadarma yang senang ngulik pembuatan website dan berbagai tools sederhana sehari-hari dengan bantuan AI.",
     avatar: "assets/img/profile-daffa.jpg",
     resumeUrl: "#",
-    location: "Jakarta, Indonesia",
+    location: "Bogor, Indonesia",
     email: "daffa.web@example.com",
     github: "https://github.com/daffadzakwanpratama",
     linkedin: "https://linkedin.com",
@@ -213,163 +213,75 @@ const defaultPortfolioData = {
   projects: [
     {
       id: "p1",
-      title: "Kopi Senja — Artisan Cafe Website",
-      category: "Landing Page",
-      status: "Completed",
-      thumbnail: makeMockupSvg({ title: "KOPI SENJA", tag: "LANDING PAGE", variant: "hero", tone: "light" }),
-      images: [
-        makeMockupSvg({ title: "KOPI SENJA — MENU", tag: "KATALOG", variant: "catalog", tone: "light" }),
-        makeMockupSvg({ title: "KOPI SENJA — RESERVASI", tag: "BOOKING", variant: "booking", tone: "dark" })
-      ],
-      description: "Website profil untuk kedai kopi lokal dengan tampilan bersih, daftar menu musiman, jam operasional, serta tombol pemesanan langsung ke WhatsApp. Dibangun dengan fokus pada kecepatan akses di perangkat mobile.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
-      featured: true,
-      technologies: ["HTML5", "CSS Grid", "JavaScript", "Responsive UI"]
-    },
-    {
-      id: "p2",
-      title: "Klinik Sehat — Booking & Antrean Online",
-      category: "Web App",
-      status: "Completed",
-      thumbnail: makeMockupSvg({ title: "KLINIK SEHAT", tag: "WEB APP", variant: "booking", tone: "light" }),
-      images: [
-        makeMockupSvg({ title: "KLINIK SEHAT — ADMIN", tag: "DASHBOARD", variant: "dashboard", tone: "dark" })
-      ],
-      description: "Aplikasi web pendaftaran pasien dan antrean klinik berbasis browser. Pasien dapat memilih jadwal dokter dan melihat estimasi giliran secara real-time tanpa perlu menginstal aplikasi tambahan.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
-      featured: true,
-      technologies: ["Firebase", "JavaScript", "Clean Forms", "Real-time Sync"]
-    },
-    {
-      id: "p3",
-      title: "Aruna Studio — Arsitektur & Interior",
-      category: "UI Redesign",
-      status: "Completed",
-      thumbnail: makeMockupSvg({ title: "ARUNA STUDIO", tag: "UI REDESIGN", variant: "catalog", tone: "light" }),
-      images: [
-        makeMockupSvg({ title: "ARUNA — PROFIL", tag: "EDITORIAL", variant: "hero", tone: "light" })
-      ],
-      description: "Perancangan ulang tampilan website studio arsitektur agar lebih elegan, ringan, dan menonjolkan galeri proyek rumah tinggal. Memangkas elemen animasi berat dan merapikan hierarki tipografi.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
-      featured: true,
-      technologies: ["UI Redesign", "CSS Layout", "Lightbox Gallery", "SEO"]
-    },
-    {
-      id: "p4",
-      title: "KasirKita — Dashboard Keuangan UMKM",
+      title: "Uncle Jo — Sistem QR Ordering Kafe",
       category: "Fullstack",
       status: "Completed",
-      thumbnail: makeMockupSvg({ title: "KASIRKITA", tag: "FULLSTACK", variant: "dashboard", tone: "dark" }),
-      images: [
-        makeMockupSvg({ title: "KASIRKITA — LAPORAN", tag: "RINGKASAN", variant: "dashboard", tone: "light" })
-      ],
-      description: "Aplikasi pencatatan pemasukan, pengeluaran harian, dan rekap stok untuk usaha kecil. Dilengkapi ringkasan grafik bulanan, filter transaksi, dan ekspor laporan sederhana.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
+      thumbnail: "assets/img/project-unclejo.jpg",
+      images: [],
+      description: "Aplikasi web pemesanan makanan dan minuman mandiri berbasis QR Code / nomor meja untuk memangkas antrean kasir kafe. Dilengkapi katalog menu, keranjang belanja, pelacakan status pesanan real-time untuk pelanggan, serta dashboard admin berautentikasi JWT dengan manajemen CRUD menu dan antrean pesanan berbasis FIFO.",
+      githubUrl: "https://github.com/daffadzakwanpratama/Final-Pi",
+      demoUrl: "https://unclejo-ordering.vercel.app/",
       featured: true,
-      technologies: ["React", "Node.js", "REST API", "PostgreSQL"]
-    },
-    {
-      id: "p5",
-      title: "NusaEvent — Platform Tiket & Acara",
-      category: "Web App",
-      status: "Completed",
-      thumbnail: makeMockupSvg({ title: "NUSAEVENT", tag: "WEB APP", variant: "catalog", tone: "dark" }),
-      images: [
-        makeMockupSvg({ title: "NUSAEVENT — CHECKOUT", tag: "FORM", variant: "booking", tone: "light" })
-      ],
-      description: "Portal informasi acara komunitas dan workshop dengan filter kategori, detail pembicara, serta formulir registrasi peserta yang langsung terhubung ke email penyelenggara.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
-      featured: false,
-      technologies: ["JavaScript", "Web3Forms", "Filter UI", "Modal System"]
-    },
-    {
-      id: "p6",
-      title: "Vela Wear — Katalog Fashion Minimalis",
-      category: "Landing Page",
-      status: "Completed",
-      thumbnail: makeMockupSvg({ title: "VELA WEAR", tag: "KATALOG", variant: "hero", tone: "dark" }),
-      images: [
-        makeMockupSvg({ title: "VELA — KOLEKSI", tag: "PRODUK", variant: "catalog", tone: "light" })
-      ],
-      description: "Halaman lookbook dan katalog brand pakaian lokal bernuansa monokrom. Dirancang ringan agar foto koleksi tampil tajam di layar ponsel dengan navigasi kategori yang ringkas.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
-      featured: false,
-      technologies: ["HTML5", "CSS Variables", "Dark Mode", "Mobile First"]
-    },
-    {
-      id: "p7",
-      title: "PromptDesk — Workspace Katalog Prompt AI",
-      category: "Fullstack",
-      status: "In Progress",
-      thumbnail: makeMockupSvg({ title: "PROMPTDESK", tag: "FULLSTACK", variant: "dashboard", tone: "light" }),
-      images: [
-        makeMockupSvg({ title: "PROMPTDESK — LIBRARY", tag: "KATALOG", variant: "catalog", tone: "dark" })
-      ],
-      description: "Alat internal untuk menyimpan, mengelompokkan, dan menyalin template prompt AI untuk kebutuhan desain web, copywriting, dan audit kode tim secara terpusat.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
-      featured: false,
-      technologies: ["Firebase", "CRUD CMS", "JavaScript", "Auth"]
-    },
-    {
-      id: "p8",
-      title: "Bima Logistics — Redesign Portal Pelacakan",
-      category: "UI Redesign",
-      status: "Completed",
-      thumbnail: makeMockupSvg({ title: "BIMA LOGISTICS", tag: "UI REDESIGN", variant: "booking", tone: "dark" }),
-      images: [
-        makeMockupSvg({ title: "BIMA — STATUS", tag: "TRACKING", variant: "hero", tone: "light" })
-      ],
-      description: "Penyederhanaan halaman pelacakan resi dan kalkulator ongkos kirim agar pelanggan dapat memeriksa status pengiriman hanya dalam dua langkah.",
-      githubUrl: "https://github.com",
-      demoUrl: "https://example.com",
-      featured: false,
-      technologies: ["UI Audit", "Minimalist UI", "Accessibility", "CSS"]
+      technologies: ["HTML5 & CSS3", "JavaScript", "Node.js", "Express.js", "PostgreSQL", "JWT & Bcrypt"]
     }
   ],
   experiences: [
     {
       id: "e1",
-      role: "Freelance AI-Assisted Web Builder",
-      company: "Proyek Independen",
-      type: "Freelance",
-      period: "2025 - Sekarang",
+      role: "Freelance Web Developer",
+      company: "Self-employed · PT Gesid Halal Center (Hybrid, Jakarta)",
+      type: "Contract",
+      period: "Okt 2026 - Sekarang",
       description: [
-        "Membangun website profil bisnis, portofolio, dan katalog produk dengan desain minimalis yang ringan dan responsif.",
-        "Mengintegrasikan formulir kontak otomatis, Firebase CMS, serta deployment cepat ke GitHub dan Netlify/Vercel.",
-        "Melakukan redesign UI agar tampilan website klien lebih rapi, cepat dimuat, dan nyaman dibaca di ponsel."
+        "Mengembangkan website perusahaan untuk Gesid Halal Center (PT Gesid Halal Center) dengan fokus pada tampilan digital, pengalaman pengguna, dan kemudahan akses layanan."
       ],
       photos: [
         {
-          src: makeActivitySvg({ label: "Membangun UI & Prototyping", sub: "Eksplorasi layout & komponen web dengan AI", tone: "light" }),
-          caption: "Sesi desain & prototyping web klien"
+          src: "assets/img/exp-gesid-1.jpg",
+          caption: "Interior LPH GESID Halal Center"
         },
         {
-          src: makeActivitySvg({ label: "Testing & Deploy Live", sub: "Uji tampilan responsif desktop & mobile", tone: "dark" }),
-          caption: "Pengujian responsif sebelum rilis"
+          src: "assets/img/exp-gesid-2.jpg",
+          caption: "Kantor GESID Generasi Emas Indonesia"
+        },
+        {
+          src: "assets/img/exp-gesid-3.jpg",
+          caption: "Gedung kantor PT Gesid Halal Center"
         }
       ]
     },
     {
       id: "e2",
-      role: "Web Development Intern",
-      company: "Tech Solution Indonesia",
-      type: "Internship",
-      period: "Des 2024 - Mar 2025",
+      role: "Social Media Manager",
+      company: "Lilabali Tour & Travel (Remote, Bali)",
+      type: "Freelance",
+      period: "Apr 2026 - Okt 2026",
       description: [
-        "Membantu merapikan antarmuka panel admin dan halaman produk berbasis web.",
-        "Menguji responsivitas tampilan di berbagai ukuran layar serta memperbaiki bug tata letak."
+        "Mengelola konten media sosial melalui proses penyuntingan, publikasi, dan promosi foto serta video bertema perjalanan untuk Lilabali Tour & Travel."
       ],
       photos: [
         {
-          src: makeActivitySvg({ label: "Kolaborasi Tim Frontend", sub: "Review tampilan panel admin & perbaikan UI", tone: "light" }),
-          caption: "Review antarmuka panel admin"
+          src: "assets/img/exp-lilabali.jpg",
+          caption: "Social Media Design & Content Strategy — Lila Bali Tour & Travel"
+        }
+      ]
+    },
+    {
+      id: "e3",
+      role: "Customer Service & Operations Staff",
+      company: "Rental PS Cipaku (On-site, Bogor)",
+      type: "Part-time",
+      period: "Agu 2024 - Okt 2024",
+      description: [
+        "Mengelola operasional harian rental PlayStation, menjaga kenyamanan area bermain, dan melayani pertanyaan pelanggan.",
+        "Mencatat serta menyusun laporan pendapatan harian dan mingguan menggunakan Microsoft Excel.",
+        "Melakukan perawatan dasar dan perbaikan ringan pada controller PlayStation serta memantau layanan Wi-Fi koin.",
+        "Membantu penjualan makanan dan minuman serta mengikuti perkembangan rilis game terbaru untuk meningkatkan kepuasan pelanggan."
+      ],
+      photos: [
+        {
+          src: "assets/img/exp-rentalps.jpg",
+          caption: "Operasional harian & perawatan perangkat di Rental PS Cipaku"
         }
       ]
     }
@@ -378,25 +290,74 @@ const defaultPortfolioData = {
     {
       id: "edu1",
       institution: "Universitas Gunadarma",
-      degree: "S1 Sistem Informasi",
-      period: "Sekarang",
-      description: "Mempelajari pengembangan sistem informasi, pembuatan website, basis data, serta pemanfaatan teknologi dan AI untuk membangun solusi digital sehari-hari."
+      degree: "S1 Sistem Informasi (Semester 7)",
+      period: "2023 - Sekarang",
+      description: "Sedang menempuh semester 7, mempelajari pengembangan sistem informasi, pembuatan website, basis data, serta pemanfaatan AI untuk membangun tools digital sehari-hari."
+    },
+    {
+      id: "edu2",
+      institution: "SMA YPHB Bogor",
+      degree: "Sekolah Menengah Atas",
+      period: "2020 - 2023",
+      description: "Menyelesaikan pendidikan menengah atas dan mulai membangun ketertarikan pada dunia teknologi, desain digital, dan pengembangan web."
+    },
+    {
+      id: "edu3",
+      institution: "SMP Negeri 5 Bogor",
+      degree: "Sekolah Menengah Pertama",
+      period: "2017 - 2020",
+      description: "Menempuh pendidikan menengah pertama di Kota Bogor serta aktif mengenal dasar penggunaan komputer dan kreativitas digital."
+    },
+    {
+      id: "edu4",
+      institution: "SD Negeri Kencana 3 Bogor",
+      degree: "Sekolah Dasar",
+      period: "2011 - 2017",
+      description: "Menyelesaikan pendidikan dasar selama enam tahun di Bogor."
+    },
+    {
+      id: "edu5",
+      institution: "TK Pertiwi Ciawi, Bogor",
+      degree: "Taman Kanak-Kanak",
+      period: "2009 - 2011",
+      description: "Pendidikan anak usia dini di Ciawi, Bogor."
     }
   ],
   certifications: [
     {
       id: "cert1",
-      title: "Web & Frontend Developer",
-      issuer: "Dicoding Academy Indonesia",
-      year: "2024",
-      image: makeCertificateSvg({ title: "Web & Frontend Developer", issuer: "Dicoding Academy Indonesia", year: "2024", tone: "light" })
+      title: "Dasar-Dasar Sistem Basisdata",
+      issuer: "Universitas Gunadarma",
+      year: "Sep 2026",
+      image: "assets/img/cert-sistem-basisdata.jpg"
     },
     {
       id: "cert2",
-      title: "Responsive Web & UI Fundamentals",
-      issuer: "Sertifikasi Kompetensi Web",
-      year: "2025",
-      image: makeCertificateSvg({ title: "Responsive Web & UI", issuer: "Sertifikasi Kompetensi Web", year: "2025", tone: "dark" })
+      title: "Dasar Bahasa Pemrograman JavaScript",
+      issuer: "Universitas Gunadarma",
+      year: "Mei 2026",
+      image: "assets/img/cert-javascript.jpg"
+    },
+    {
+      id: "cert3",
+      title: "Basis Data Untuk Tingkat Pemula",
+      issuer: "Universitas Gunadarma",
+      year: "Feb 2025",
+      image: "assets/img/cert-basisdata-pemula.jpg"
+    },
+    {
+      id: "cert4",
+      title: "Pemrograman Web Untuk Tingkat Pemula",
+      issuer: "Universitas Gunadarma",
+      year: "Agu 2024",
+      image: "assets/img/cert-web-pemula.jpg"
+    },
+    {
+      id: "cert5",
+      title: "Dasar Basis Data Pemrograman Berbasis Web",
+      issuer: "Universitas Gunadarma",
+      year: "Feb 2024",
+      image: "assets/img/cert-dbms-web.jpg"
     }
   ]
 };
