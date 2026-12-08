@@ -1,7 +1,4 @@
-// Mode preview data dummy: ubah menjadi false saat ingin kembali mengambil data live dari Firebase
-const USE_DUMMY_PREVIEW = true;
-
-// --- SAFE LOCALSTORAGE WRAPPER ---
+// --- SAFE LOCALSTORAGE WRAPPER (digunakan untuk preferensi tema) ---
 const SafeStorage = {
   getItem(key) {
     try {
@@ -20,60 +17,14 @@ const SafeStorage = {
   _memoryStore: {}
 };
 
-// APP STATE MANAGER
+// STATIC PORTFOLIO DATA STATE
 const AppState = {
   data: null,
 
   init() {
-    const localData = SafeStorage.getItem("daffa_portfolio_data");
-    if (localData) {
-      try {
-        this.data = JSON.parse(localData);
-        if (this.data && this.data.profile && this.data.profile.name === "Daffa Ardiansyah") {
-          this.resetToDefault();
-        }
-        if (window.defaultPortfolioData && (!this.data.dataVersion || this.data.dataVersion < window.defaultPortfolioData.dataVersion)) {
-          this.resetToDefault();
-        }
-        if (this.data && this.data.profile && window.defaultPortfolioData && window.defaultPortfolioData.profile) {
-          let updated = false;
-          if (this.data.profile.web3formsKey === undefined) {
-            this.data.profile.web3formsKey = window.defaultPortfolioData.profile.web3formsKey;
-            updated = true;
-          }
-          if (this.data.profile.experienceYears === undefined) {
-            this.data.profile.experienceYears = window.defaultPortfolioData.profile.experienceYears;
-            updated = true;
-          }
-          if (this.data.projectCategories === undefined) {
-            this.data.projectCategories = window.defaultPortfolioData.projectCategories || ["Frontend", "Backend", "Fullstack"];
-            updated = true;
-          }
-          if (updated) {
-            this.save();
-          }
-        }
-      } catch (e) {
-        this.resetToDefault();
-      }
-    } else {
-      this.resetToDefault();
-    }
-
-    if (!SafeStorage.getItem("daffa_portfolio_messages")) {
-      SafeStorage.setItem("daffa_portfolio_messages", JSON.stringify([]));
-    }
-  },
-
-  resetToDefault() {
     if (window.defaultPortfolioData) {
       this.data = JSON.parse(JSON.stringify(window.defaultPortfolioData));
-      this.save();
     }
-  },
-
-  save() {
-    SafeStorage.setItem("daffa_portfolio_data", JSON.stringify(this.data));
   },
 
   getData() {
@@ -83,27 +34,8 @@ const AppState = {
 
 // --- CORE FRONTEND CONTROLLER ---
 document.addEventListener("DOMContentLoaded", () => {
-  if (!USE_DUMMY_PREVIEW && window.firebaseDb) {
-    window.firebaseDb.collection("portfolio_data").doc("daffa")
-      .onSnapshot((doc) => {
-        if (doc.exists) {
-          AppState.data = doc.data();
-        } else {
-          AppState.init();
-        }
-        renderAllSections();
-      }, () => {
-        AppState.init();
-        renderAllSections();
-      });
-  } else {
-    if (USE_DUMMY_PREVIEW && window.defaultPortfolioData) {
-      AppState.data = JSON.parse(JSON.stringify(window.defaultPortfolioData));
-    } else {
-      AppState.init();
-    }
-    renderAllSections();
-  }
+  AppState.init();
+  renderAllSections();
 
   setupHeaderScroll();
   setupMobileNav();
@@ -374,7 +306,7 @@ function renderProfile() {
       btn.addEventListener("click", (e) => {
         if (btn.getAttribute("href") === "#") {
           e.preventDefault();
-          alert("CV belum diunggah oleh pemilik. Anda dapat mengunggahnya melalui dashboard admin.");
+          alert("CV belum tersedia saat ini. Silakan hubungi saya melalui form kontak.");
         }
       });
     }
@@ -829,11 +761,11 @@ function setupContactForm() {
         submitBtn.textContent = originalText;
       }
     } else {
-      const messages = JSON.parse(SafeStorage.getItem("daffa_portfolio_messages")) || [];
-      messages.push({ id: "msg_" + Date.now(), name, email, subject, message, date: new Date().toISOString(), read: false });
-      SafeStorage.setItem("daffa_portfolio_messages", JSON.stringify(messages));
+      const fallbackEmail = (data && data.profile && data.profile.email) ? data.profile.email : "daffa.web@example.com";
+      const mailtoUrl = `mailto:${encodeURIComponent(fallbackEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Dari: ${name} (${email})\n\n${message}`)}`;
+      window.location.href = mailtoUrl;
       alertBox.className = "form-alert success";
-      alertBox.textContent = `Pesan dari ${name} disimpan secara lokal.`;
+      alertBox.textContent = "Membuka aplikasi email Anda untuk mengirim pesan...";
       form.reset();
     }
   });
