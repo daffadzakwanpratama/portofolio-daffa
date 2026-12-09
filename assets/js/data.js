@@ -168,7 +168,7 @@ function makeActivitySvg({ label, sub, tone = "light" }) {
 
 // Default dummy portfolio data (AI-Assisted Web Builder)
 const defaultPortfolioData = {
-  dataVersion: 8,
+  dataVersion: 10,
   profile: {
     name: "Daffa",
     title: "AI-Assisted Web Builder",
@@ -223,6 +223,32 @@ const defaultPortfolioData = {
       demoUrl: "https://unclejo-ordering.vercel.app/",
       featured: true,
       technologies: ["HTML5 & CSS3", "JavaScript", "Node.js", "Express.js", "PostgreSQL", "JWT & Bcrypt"]
+    },
+    {
+      id: "p2",
+      title: "Lotus Bali — Private Tour & Car Rental",
+      category: "Landing Page",
+      status: "Completed",
+      thumbnail: "assets/img/project-lotusbali.jpg",
+      images: [],
+      description: "Website company profile, katalog paket wisata, dan layanan sewa mobil (Private Tour & Travel Premium) di Bali yang terdiri dari 7 halaman lengkap dengan dukungan bilingual (ID/EN). Dilengkapi halaman detail paket & armada dinamis dengan galeri foto, itinerary, kalkulator harga IDR, kalender ketersediaan tanggal, integrasi pemesanan langsung ke WhatsApp, serta Lotus AI Travel Assistant.",
+      githubUrl: "https://github.com/daffadzakwanpratama/lotusbali-design",
+      demoUrl: "https://daffadzakwanpratama.github.io/lotusbali-design/",
+      featured: true,
+      technologies: ["HTML5", "CSS3", "Tailwind CSS", "Vanilla JavaScript", "Font Awesome", "GitHub Pages"]
+    },
+    {
+      id: "p3",
+      title: "LPH Gesid Halal Indonesia — Website Resmi",
+      category: "Landing Page",
+      status: "Completed",
+      thumbnail: "assets/img/project-gesid.jpg",
+      images: [],
+      description: "Website resmi Lembaga Pemeriksa Halal (LPH) PT Gesid Halal Indonesia (lphgesidhalal.id) berarsitektur Multi-Page Application (10 halaman utama + 2 halaman error) tanpa framework berat, namun mendukung konten dinamis menggunakan Google Sheets & Google Drive sebagai headless CMS ringan untuk berita, galeri, dan struktur tim. Dilengkapi katalog layanan & berita dinamis, formulir konsultasi langsung ke WhatsApp, pelacakan konversi GA4, bundler Python untuk subset Font Awesome & minifikasi CSS, optimasi WebP, keamanan .htaccess (CSP, HSTS, Clean URLs), serta SEO Schema.org JSON-LD.",
+      githubUrl: "https://github.com/daffadzakwanpratama/websiteHSI",
+      demoUrl: "https://lphgesidhalal.id/",
+      featured: true,
+      technologies: ["HTML5", "Tailwind CSS", "Vanilla JavaScript", "Google Sheets CMS", "Python Bundler", "GA4 & SEO"]
     }
   ],
   experiences: [
