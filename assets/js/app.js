@@ -483,15 +483,15 @@ function renderProjects(filterCategory = "All", animateStagger = false) {
     return 0;
   });
 
-  const hasMoreThanThree = sorted.length > 3;
+  const hasMoreThanFour = sorted.length > 4;
   if (footerBtnWrap) {
-    footerBtnWrap.style.display = hasMoreThanThree ? "" : "none";
+    footerBtnWrap.style.display = hasMoreThanFour ? "" : "none";
   }
-  if (viewAllBtn && hasMoreThanThree) {
+  if (viewAllBtn && hasMoreThanFour) {
     viewAllBtn.textContent = showAllProjects ? "TAMPILKAN LEBIH SEDIKIT" : "LIHAT SEMUA PROYEK";
   }
 
-  const visibleProjects = (!showAllProjects && hasMoreThanThree) ? sorted.slice(0, 3) : sorted;
+  const visibleProjects = (!showAllProjects && hasMoreThanFour) ? sorted.slice(0, 4) : sorted;
 
   visibleProjects.forEach((proj, idx) => {
     const card = document.createElement("article");
