@@ -329,55 +329,115 @@ function renderProfile() {
   }
 }
 
-// 2. RENDER SKILLS CAROUSEL CARDS (PIPE-SEPARATED, NO PERCENTAGE BARS)
+// 2. RENDER TOOLS & SKILLS INFINITE LOGO MARQUEE
 function renderSkills() {
-  const data = AppState.getData();
-  const skills = data ? data.skills : [];
   const container = document.getElementById("skills-target");
   if (!container) return;
-  container.innerHTML = "";
 
-  if (!skills || skills.length === 0) {
-    container.innerHTML = "<p>Belum ada perangkat ditambahkan.</p>";
-    return;
-  }
+  const row1 = [
+    {
+      name: "HTML5",
+      color: "#E34F26",
+      svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 2.5h17l-1.55 17.1L12 21.8l-6.95-2.2L3.5 2.5z" fill="currentColor"/><text x="12" y="16.2" text-anchor="middle" fill="var(--bg-card)" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800">5</text></svg>`
+    },
+    {
+      name: "CSS3",
+      color: "#1572B6",
+      svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 2.5h17l-1.55 17.1L12 21.8l-6.95-2.2L3.5 2.5z" fill="currentColor"/><text x="12" y="16.2" text-anchor="middle" fill="var(--bg-card)" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800">3</text></svg>`
+    },
+    {
+      name: "JavaScript",
+      color: "#D4A017",
+      svg: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="currentColor"/><text x="13" y="18.2" text-anchor="middle" fill="var(--bg-card)" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="800">JS</text></svg>`
+    },
+    {
+      name: "Tailwind CSS",
+      color: "#06B6D4",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35.98 1 2.12 2.15 4.59 2.15 2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.15 14.47 6 12 6zm-5 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35.98 1 2.12 2.15 4.59 2.15 2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.15 9.47 12 7 12z"/></svg>`
+    },
+    {
+      name: "Node.js",
+      color: "#339933",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.85c-.27 0-.55.07-.78.2l-7.44 4.3c-.48.28-.78.8-.78 1.36v8.58c0 .56.3 1.08.78 1.36l7.44 4.3c.46.26 1.1.26 1.56 0l7.44-4.3c.48-.28.78-.8.78-1.36V7.71c0-.56-.3-1.08-.78-1.36l-7.44-4.3c-.23-.13-.51-.2-.78-.2zm0 2.3l6.4 3.7v7.4l-6.4 3.7-6.4-3.7v-7.4l6.4-3.7z"/></svg>`
+    },
+    {
+      name: "Express.js",
+      color: "#8C5A3C",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`
+    },
+    {
+      name: "PostgreSQL",
+      color: "#336791",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"></ellipse><path d="M4 5.5v6.5c0 1.66 3.58 3 8 3s8-1.34 8-3V5.5"></path><path d="M4 12v6.5c0 1.66 3.58 3 8 3s8-1.34 8-3V12"></path></svg>`
+    }
+  ];
 
-  const categories = {};
-  skills.forEach(skill => {
-    if (!categories[skill.category]) categories[skill.category] = [];
-    categories[skill.category].push(skill.name);
-  });
+  const row2 = [
+    {
+      name: "Antigravity",
+      color: "#8C5A3C",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/></svg>`
+    },
+    {
+      name: "Claude",
+      color: "#D97757",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="21"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line><line x1="18.4" y1="5.6" x2="5.6" y2="18.4"></line></svg>`
+    },
+    {
+      name: "ChatGPT",
+      color: "#10A37F",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4.5 4.5 0 0 1 4.2 6 4.5 4.5 0 0 1 2.8 7.5 4.5 4.5 0 0 1-7 4.5 4.5 4.5 0 0 1-7-4.5A4.5 4.5 0 0 1 7.8 9 4.5 4.5 0 0 1 12 3z"></path><circle cx="12" cy="12" r="2.2"></circle></svg>`
+    },
+    {
+      name: "VS Code",
+      color: "#007ACC",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 2L7.7 11.1 3.7 8.1 2 9.2v5.6l1.7 1.1 4-3 9.8 9.1L22 19.9V4.1L17.5 2zm0 4.5v11l-6.1-5.5 6.1-5.5z"/></svg>`
+    },
+    {
+      name: "Git",
+      color: "#F05032",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><path d="M6 8.5v7"></path><path d="M8.5 6h4a3.5 3.5 0 0 1 3.5 3.5v6"></path></svg>`
+    },
+    {
+      name: "GitHub",
+      color: "#2C221E",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>`
+    },
+    {
+      name: "Figma",
+      color: "#A259FF",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 2h3.5v6.5H8.5a3.25 3.25 0 0 1 0-6.5z"></path><path d="M12 2h3.5a3.25 3.25 0 0 1 0 6.5H12V2z"></path><path d="M8.5 8.5H12V15H8.5a3.25 3.25 0 0 1 0-6.5z"></path><circle cx="15.25" cy="11.75" r="3.25"></circle><path d="M8.5 15H12v3.5A3.25 3.25 0 1 1 8.5 15z"></path></svg>`
+    },
+    {
+      name: "Vercel",
+      color: "#2C221E",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3L22 20H2L12 3Z"/></svg>`
+    }
+  ];
 
-  const categoryIcons = {
-    "Web Development": `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="1"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`,
-    "AI Workflow": `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"></path><path d="M12 17v4"></path><path d="M3 12h4"></path><path d="M17 12h4"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
-    "Website Setup": `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`,
-    "UI & Layout": `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>`,
-    "Deploy & Ops": `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>`,
-    "Backend & Data": `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"></path></svg>`
+  const buildRowHtml = (items, directionClass) => {
+    const groupMarkup = items.map(tool => `
+      <div class="tool-marquee-pill" style="--tool-color: ${tool.color};">
+        <span class="tool-marquee-icon">${tool.svg}</span>
+        <span class="tool-marquee-name">${tool.name}</span>
+      </div>
+    `).join("");
+
+    return `
+      <div class="tools-marquee-row">
+        <div class="tools-marquee-track ${directionClass}">
+          <div class="tools-marquee-group">${groupMarkup}</div>
+          <div class="tools-marquee-group" aria-hidden="true">${groupMarkup}</div>
+        </div>
+      </div>
+    `;
   };
 
-  Object.keys(categories).forEach((cat, idx) => {
-    const box = document.createElement("div");
-    box.className = `skill-box reveal reveal-delay-${(idx % 3) + 1}`;
-    const icon = categoryIcons[cat] || categoryIcons["Web Development"];
-    box.innerHTML = `
-      <div class="skill-box-icon" aria-hidden="true">${icon}</div>
-      <h3>${cat}</h3>
-      <p>${categories[cat].join(" | ")}</p>
-    `;
-    container.appendChild(box);
-  });
+  container.innerHTML = buildRowHtml(row1, "tools-marquee-track--left") + buildRowHtml(row2, "tools-marquee-track--right");
 }
 
 function setupSkillsCarousel() {
-  const row = document.getElementById("skills-target");
-  const prev = document.getElementById("skills-prev");
-  const next = document.getElementById("skills-next");
-  if (!row) return;
-
-  if (prev) prev.addEventListener("click", () => row.scrollBy({ left: -240, behavior: "smooth" }));
-  if (next) next.addEventListener("click", () => row.scrollBy({ left: 240, behavior: "smooth" }));
+  // Replaced by infinite CSS logo marquee
 }
 
 // 3. RENDER PROJECTS (2-COLUMN CLEAN GALLERY)
@@ -390,15 +450,20 @@ function buildMinimalPlaceholderHTML(title, category) {
   `;
 }
 
+let showAllProjects = false;
+
 function renderProjects(filterCategory = "All", animateStagger = false) {
   const data = AppState.getData();
   const projects = data ? data.projects : [];
   const grid = document.getElementById("projects-grid-target");
+  const footerBtnWrap = document.querySelector(".projects-footer-btn");
+  const viewAllBtn = document.getElementById("btn-view-all-projects");
   if (!grid) return;
   grid.innerHTML = "";
 
   if (!projects || projects.length === 0) {
     grid.innerHTML = "<p>Belum ada proyek.</p>";
+    if (footerBtnWrap) footerBtnWrap.style.display = "none";
     return;
   }
 
@@ -408,6 +473,7 @@ function renderProjects(filterCategory = "All", animateStagger = false) {
 
   if (filtered.length === 0) {
     grid.innerHTML = "<p>Tidak ada proyek dalam kategori ini.</p>";
+    if (footerBtnWrap) footerBtnWrap.style.display = "none";
     return;
   }
 
@@ -417,7 +483,17 @@ function renderProjects(filterCategory = "All", animateStagger = false) {
     return 0;
   });
 
-  sorted.forEach((proj, idx) => {
+  const hasMoreThanThree = sorted.length > 3;
+  if (footerBtnWrap) {
+    footerBtnWrap.style.display = hasMoreThanThree ? "" : "none";
+  }
+  if (viewAllBtn && hasMoreThanThree) {
+    viewAllBtn.textContent = showAllProjects ? "TAMPILKAN LEBIH SEDIKIT" : "LIHAT SEMUA PROYEK";
+  }
+
+  const visibleProjects = (!showAllProjects && hasMoreThanThree) ? sorted.slice(0, 3) : sorted;
+
+  visibleProjects.forEach((proj, idx) => {
     const card = document.createElement("article");
     if (animateStagger) {
       card.className = "project-card project-card--stagger";
@@ -578,8 +654,8 @@ function setupViewAllProjectsBtn() {
   const btn = document.getElementById("btn-view-all-projects");
   if (!btn) return;
   btn.addEventListener("click", () => {
-    const allBtn = document.getElementById("filter-all");
-    if (allBtn) allBtn.click();
+    showAllProjects = !showAllProjects;
+    renderProjects("All", true);
   });
 }
 
