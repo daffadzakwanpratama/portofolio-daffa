@@ -103,14 +103,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2 {
+h1,
+h2 {
   font-family: var(--font-serif);
   color: var(--text-primary);
   font-weight: 600;
   line-height: 1.22;
 }
 
-h3, h4 {
+h3,
+h4 {
   color: var(--text-primary);
   font-weight: 700;
   line-height: 1.25;
@@ -130,7 +132,9 @@ ul {
   list-style: none;
 }
 
-button, input, textarea {
+button,
+input,
+textarea {
   font-family: inherit;
 }
 
@@ -438,10 +442,21 @@ button, input, textarea {
   border-color: var(--accent);
 }
 
-.theme-toggle .sun-icon { display: none; }
-.theme-toggle .moon-icon { display: block; }
-html.dark-mode .theme-toggle .sun-icon { display: block; }
-html.dark-mode .theme-toggle .moon-icon { display: none; }
+.theme-toggle .sun-icon {
+  display: none;
+}
+
+.theme-toggle .moon-icon {
+  display: block;
+}
+
+html.dark-mode .theme-toggle .sun-icon {
+  display: block;
+}
+
+html.dark-mode .theme-toggle .moon-icon {
+  display: none;
+}
 
 .nav-toggle {
   display: none;
@@ -734,9 +749,17 @@ html.dark-mode .theme-toggle .moon-icon { display: none; }
   animation: illusTileWave 2.8s ease-in-out infinite;
 }
 
-.illus-tile-1 { animation-delay: 0s; }
-.illus-tile-2 { animation-delay: 0.25s; }
-.illus-tile-3 { animation-delay: 0.5s; }
+.illus-tile-1 {
+  animation-delay: 0s;
+}
+
+.illus-tile-2 {
+  animation-delay: 0.25s;
+}
+
+.illus-tile-3 {
+  animation-delay: 0.5s;
+}
 
 .illus-anim-flow {
   animation: illusDashFlow 0.85s linear infinite;
@@ -796,11 +819,25 @@ html.dark-mode .theme-toggle .moon-icon { display: none; }
   animation: illusCodeType 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-.illus-code-1 { animation-delay: 0s; }
-.illus-code-2 { animation-delay: 0.22s; }
-.illus-code-3 { animation-delay: 0.44s; }
-.illus-code-4 { animation-delay: 0.66s; }
-.illus-code-5 { animation-delay: 0.88s; }
+.illus-code-1 {
+  animation-delay: 0s;
+}
+
+.illus-code-2 {
+  animation-delay: 0.22s;
+}
+
+.illus-code-3 {
+  animation-delay: 0.44s;
+}
+
+.illus-code-4 {
+  animation-delay: 0.66s;
+}
+
+.illus-code-5 {
+  animation-delay: 0.88s;
+}
 
 .illus-anim-badge {
   transform-box: fill-box;
@@ -815,109 +852,317 @@ html.dark-mode .theme-toggle .moon-icon { display: none; }
 }
 
 @keyframes illusFloat {
-  0%, 100% { transform: translateY(2px) rotate(-1deg); }
-  50% { transform: translateY(-7px) rotate(1.5deg); }
+
+  0%,
+  100% {
+    transform: translateY(2px) rotate(-1deg);
+  }
+
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
 }
 
 @keyframes illusCursorMove {
-  0% { transform: translate(26px, 12px); opacity: 0; }
-  18% { transform: translate(26px, 12px); opacity: 1; }
-  42% { transform: translate(0px, 0px); opacity: 1; }
-  50% { transform: translate(0px, 1.5px) scale(0.88); opacity: 1; }
-  58% { transform: translate(0px, 0px) scale(1); opacity: 1; }
-  82% { transform: translate(22px, -10px); opacity: 1; }
-  94%, 100% { transform: translate(26px, 12px); opacity: 0; }
+  0% {
+    transform: translate(26px, 12px);
+    opacity: 0;
+  }
+
+  18% {
+    transform: translate(26px, 12px);
+    opacity: 1;
+  }
+
+  42% {
+    transform: translate(0px, 0px);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(0px, 1.5px) scale(0.88);
+    opacity: 1;
+  }
+
+  58% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 1;
+  }
+
+  82% {
+    transform: translate(22px, -10px);
+    opacity: 1;
+  }
+
+  94%,
+  100% {
+    transform: translate(26px, 12px);
+    opacity: 0;
+  }
 }
 
 @keyframes illusCtaClick {
-  0%, 44%, 64%, 100% { transform: scale(1); }
-  50% { transform: scale(0.86); }
-  57% { transform: scale(1.08); }
+
+  0%,
+  44%,
+  64%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0.86);
+  }
+
+  57% {
+    transform: scale(1.08);
+  }
 }
 
 @keyframes illusHeroBounce {
-  0%, 48%, 100% { transform: scale(1); }
-  58% { transform: scale(1.05); }
+
+  0%,
+  48%,
+  100% {
+    transform: scale(1);
+  }
+
+  58% {
+    transform: scale(1.05);
+  }
 }
 
 @keyframes illusTileWave {
-  0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-4.5px); }
-  70% { transform: translateY(0); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-4.5px);
+  }
+
+  70% {
+    transform: translateY(0);
+  }
 }
 
 @keyframes illusDashFlow {
-  from { stroke-dashoffset: 12; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 12;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes illusPacketOne {
-  0% { transform: translateX(0); opacity: 0; }
-  10% { opacity: 1; }
-  38% { transform: translateX(18px); opacity: 1; }
-  45%, 100% { transform: translateX(18px); opacity: 0; }
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  38% {
+    transform: translateX(18px);
+    opacity: 1;
+  }
+
+  45%,
+  100% {
+    transform: translateX(18px);
+    opacity: 0;
+  }
 }
 
 @keyframes illusPacketTwo {
-  0%, 46% { transform: translateX(0); opacity: 0; }
-  54% { opacity: 1; }
-  82% { transform: translateX(18px); opacity: 1; }
-  90%, 100% { transform: translateX(18px); opacity: 0; }
+
+  0%,
+  46% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  54% {
+    opacity: 1;
+  }
+
+  82% {
+    transform: translateX(18px);
+    opacity: 1;
+  }
+
+  90%,
+  100% {
+    transform: translateX(18px);
+    opacity: 0;
+  }
 }
 
 @keyframes illusNodePop {
-  0%, 34%, 60%, 100% { transform: translateY(0) scale(1); }
-  46% { transform: translateY(-5px) scale(1.05); }
+
+  0%,
+  34%,
+  60%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  46% {
+    transform: translateY(-5px) scale(1.05);
+  }
 }
 
 @keyframes illusLivePop {
-  0%, 74%, 100% { transform: translateY(0) scale(1); }
-  86% { transform: translateY(-4px) scale(1.04); }
+
+  0%,
+  74%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  86% {
+    transform: translateY(-4px) scale(1.04);
+  }
 }
 
 @keyframes illusGlobeSpin {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(22deg) scale(1.08); }
+
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(22deg) scale(1.08);
+  }
 }
 
 @keyframes illusLiveBlink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.82); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
 }
 
 @keyframes illusRadarPing {
-  0% { transform: scale(1); opacity: 0.85; }
-  100% { transform: scale(2.8); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
 }
 
 @keyframes illusSparkle {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  40% { transform: scale(1.32) rotate(90deg); }
-  70% { transform: scale(0.95) rotate(90deg); }
+
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  40% {
+    transform: scale(1.32) rotate(90deg);
+  }
+
+  70% {
+    transform: scale(0.95) rotate(90deg);
+  }
 }
 
 @keyframes illusArrowLoop {
-  0%, 100% { transform: translateX(-3px); opacity: 0.55; }
-  50% { transform: translateX(6px); opacity: 1; }
+
+  0%,
+  100% {
+    transform: translateX(-3px);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translateX(6px);
+    opacity: 1;
+  }
 }
 
 @keyframes illusCodeType {
-  0%, 6% { transform: scaleX(0); opacity: 0; }
-  22%, 78% { transform: scaleX(1); opacity: 1; }
-  92%, 100% { transform: scaleX(0); opacity: 0; }
+
+  0%,
+  6% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  22%,
+  78% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  92%,
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
 }
 
 @keyframes illusBadgeBounce {
-  0%, 42% { transform: scale(0.65); opacity: 0.35; }
-  54% { transform: scale(1.24); opacity: 1; }
-  62%, 84% { transform: scale(1); opacity: 1; }
-  96%, 100% { transform: scale(0.65); opacity: 0.35; }
+
+  0%,
+  42% {
+    transform: scale(0.65);
+    opacity: 0.35;
+  }
+
+  54% {
+    transform: scale(1.24);
+    opacity: 1;
+  }
+
+  62%,
+  84% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    transform: scale(0.65);
+    opacity: 0.35;
+  }
 }
 
 @keyframes illusBadgeRing {
-  0%, 48% { transform: scale(0.9); opacity: 0; }
-  54% { opacity: 0.8; }
-  76%, 100% { transform: scale(1.85); opacity: 0; }
+
+  0%,
+  48% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+
+  54% {
+    opacity: 0.8;
+  }
+
+  76%,
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
 }
 
 .service-item h3 {
@@ -1405,6 +1650,85 @@ html.dark-mode .theme-toggle .moon-icon { display: none; }
   line-height: 1.38;
 }
 
+.cert-card--clickable {
+  cursor: pointer;
+}
+
+.cert-mobile-action {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .cert-gallery-head {
+    margin-bottom: 6px;
+  }
+
+  .cert-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .cert-card {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-line);
+    border-radius: 0;
+    padding: 14px 4px;
+    box-shadow: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cert-card:last-child {
+    border-bottom: none;
+  }
+
+  .cert-card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-line);
+  }
+
+  .cert-thumb {
+    display: none;
+  }
+
+  .cert-info {
+    padding: 0;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cert-meta-row {
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .cert-year::before {
+    content: "·";
+    margin-right: 8px;
+    opacity: 0.55;
+  }
+
+  .cert-title {
+    font-size: 0.94rem;
+  }
+
+  .cert-mobile-action {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
 /* --- PORTFOLIO (2-COLUMN GALLERY-MAT CARDS) --- */
 .project-filters {
   display: flex;
@@ -1528,6 +1852,7 @@ html.dark-mode .theme-toggle .moon-icon { display: none; }
     opacity: 0;
     transform: translateY(14px) scale(0.985);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -1664,13 +1989,23 @@ html.dark-mode .tool-marquee-pill:hover .tool-marquee-icon {
 }
 
 @keyframes toolsMarqueeLeft {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes toolsMarqueeRight {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
 
 /* --- LATTE CTA BAND --- */
@@ -1741,8 +2076,15 @@ textarea.form-input {
   min-height: 1.2em;
 }
 
-.form-alert.success { color: var(--accent); font-weight: 600; }
-.form-alert.error { color: #b91c1c; font-weight: 600; }
+.form-alert.success {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.form-alert.error {
+  color: #b91c1c;
+  font-weight: 600;
+}
 
 /* --- FOOTER --- */
 .footer {
@@ -2064,6 +2406,7 @@ textarea.form-input {
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -2076,6 +2419,7 @@ textarea.form-input {
     clip-path: inset(0 0 100% 0);
     transform: translateY(18px);
   }
+
   to {
     opacity: 1;
     clip-path: inset(0 0 0% 0);
@@ -2088,6 +2432,7 @@ textarea.form-input {
     opacity: 0;
     transform: scaleX(0);
   }
+
   to {
     opacity: 1;
     transform: scaleX(1);
@@ -2144,9 +2489,17 @@ textarea.form-input {
   transform: scaleX(1);
 }
 
-.js .reveal-delay-1 { transition-delay: 0.08s; }
-.js .reveal-delay-2 { transition-delay: 0.16s; }
-.js .reveal-delay-3 { transition-delay: 0.24s; }
+.js .reveal-delay-1 {
+  transition-delay: 0.08s;
+}
+
+.js .reveal-delay-2 {
+  transition-delay: 0.16s;
+}
+
+.js .reveal-delay-3 {
+  transition-delay: 0.24s;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {

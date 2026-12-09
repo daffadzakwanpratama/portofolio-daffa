@@ -220,11 +220,12 @@ function renderCertifications() {
         </div>
         <h4 class="cert-title">${cert.title || ""}</h4>
       </div>
+      ${hasImage ? `<span class="cert-mobile-action" aria-hidden="true">Lihat &#8599;</span>` : ""}
     `;
 
     if (hasImage) {
-      const thumbBtn = card.querySelector(".cert-thumb");
-      thumbBtn.addEventListener("click", () => {
+      card.classList.add("cert-card--clickable");
+      card.addEventListener("click", () => {
         openLightbox({
           type: "image",
           src: cert.image,
